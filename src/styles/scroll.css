@@ -1,0 +1,354 @@
+/* =============================================================
+   scroll.css — native CSS scroll-driven motor
+   TEK zaman çizgisi: --stage (view-timeline). Boot→WhatsApp crossfade,
+   başlık crossfade ve --accent morph hepsi ondan okur → kusursuz senkron.
+   ============================================================= */
+
+/* Tall bölüm kendi view-timeline'ını yayınlar; içindeki .stage sticky
+   pinlenir. html'deki timeline-scope: --stage sayesinde <body> de okur. */
+.stage-scroll {
+  position: relative;
+  min-height: 300vh; /* boot→WA + WABA mesaj scrub'ı için scroll payı */
+  view-timeline-name: --stage;
+  view-timeline-axis: block;
+}
+/* Mobil: pin makul kısa (uzun pin "takıldı" hissi verir) */
+@media (max-width: 899px) {
+  .stage-scroll {
+    min-height: 180vh;
+  }
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+}
+
+/* ---- Staggered hero reveal (yükleme anında, compositor-only) ---- */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  animation: reveal-up 0.9s var(--ease-soft) both;
+}
+.reveal[data-d='1'] {
+  animation-delay: 0.06s;
+}
+.reveal[data-d='2'] {
+  animation-delay: 0.16s;
+}
+.reveal[data-d='3'] {
+  animation-delay: 0.28s;
+}
+.reveal[data-d='4'] {
+  animation-delay: 0.42s;
+}
+.reveal[data-d='5'] {
+  animation-delay: 0.58s;
+}
+
+/* ---- Scroll-driven crossfade + accent morph ----
+   Yalnız native scroll-timeline destekleniyorsa. */
+@supports (animation-timeline: view()) {
+  /* Boot→WA crossfade erken tamamlanır (pin başına kadar); kalan pin mesaj
+     scrub'ına kalır. */
+  @keyframes stage-boot {
+    0%,
+    14% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    30%,
+    100% {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+  @keyframes stage-wa {
+    0%,
+    18% {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+    34%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes head-hero {
+    0%,
+    14% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    28%,
+    100% {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes head-wa {
+    0%,
+    18% {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    32%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* Ortam ışığı: kırmızı → yeşil → kırmızı. Yeşil, WABA mesaj scrub'ı boyunca
+     (pin ortası) TUTULUR; kırmızı ancak Sahne 2'ye çıkışta döner.
+     Registered <color> oklab enterpole eder → oklch ara duraklarla temiz yol. */
+  @keyframes accent-morph {
+    0%,
+    20% {
+      --accent: var(--accent-red);
+    }
+    26% {
+      --accent: color-mix(in oklch, var(--accent-red), var(--accent-green));
+    }
+    32%,
+    70% {
+      --accent: var(--accent-green);
+    }
+    84% {
+      --accent: color-mix(in oklch, var(--accent-green), var(--accent-red));
+    }
+    92%,
+    100% {
+      --accent: var(--accent-red);
+    }
+  }
+
+  .screen--boot {
+    animation: stage-boot both;
+    animation-timeline: --stage;
+  }
+  .screen--wa {
+    animation: stage-wa both;
+    animation-timeline: --stage;
+  }
+  .heading--hero {
+    animation: head-hero both;
+    animation-timeline: --stage;
+  }
+  .heading--wa {
+    animation: head-wa both;
+    animation-timeline: --stage;
+  }
+  body {
+    animation: accent-morph both;
+    animation-timeline: --stage;
+  }
+
+  /* --- Sahne 1 WABA mesajları: scroll-scrub sıralı reveal (stagger) ---
+     Baloncuk reveal = opacity 0->1 + translateY(10px->0). animation-range
+     "contain" → pin penceresine göre; masaüstü/mobil otomatik sığar. */
+  @keyframes wa-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* Sohbet yığını yukarı kayar → en yeni baloncuk hep görünür (100cqh deseni,
+     Sahne 2 ile aynı). 100cqh = .wa-body penceresi, 100% = yığın yüksekliği. */
+  @keyframes wa-stack-scroll {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(100cqh - 100%));
+    }
+  }
+  /* Link kartı dikkat çekişi: scroll'a bağlı çift bump (sonsuz döngü DEĞİL) */
+  @keyframes wa-link-pulse {
+    0% {
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(1.05);
+    }
+    55% {
+      transform: scale(1);
+    }
+    75% {
+      transform: scale(1.03);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .wa-stack [data-b] {
+    animation-name: wa-reveal;
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-soft);
+    animation-timeline: --stage;
+    will-change: transform, opacity;
+  }
+  .wa-stack [data-b='0'] {
+    animation-range: contain 14% contain 20%;
+  }
+  .wa-stack [data-b='1'] {
+    animation-range: contain 22% contain 30%;
+  }
+  .wa-stack [data-b='2'] {
+    animation-range: contain 33% contain 43%;
+  }
+  .wa-stack [data-b='3'] {
+    animation-range: contain 47% contain 57%;
+  }
+  .wa-stack [data-b='4'] {
+    animation-range: contain 60% contain 66%;
+  }
+  .wa-stack [data-b='5'] {
+    animation-range: contain 69% contain 78%;
+  }
+
+  .wa-stack {
+    animation-name: wa-stack-scroll;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --stage;
+    animation-range: contain 22% contain 80%;
+    will-change: transform;
+  }
+
+  .wa-link {
+    animation-name: wa-link-pulse;
+    animation-fill-mode: both;
+    animation-timeline: --stage;
+    animation-range: contain 41% contain 51%;
+    will-change: transform;
+  }
+}
+
+/* ---- Fallback: scroll-timeline YOK → statik, okunur düzen ---- */
+@supports not (animation-timeline: view()) {
+  .stage-scroll {
+    min-height: 0;
+  }
+  .stage {
+    position: static;
+    height: auto;
+    padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  .screen--boot {
+    display: none;
+  }
+  .screen--wa {
+    position: relative;
+    opacity: 1;
+  }
+  .surface__stack {
+    max-height: none;
+  }
+  .heading {
+    position: relative !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .headings {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  /* WABA sohbeti tam okunur: yığın kırpması açılır, statik dizilir */
+  .stage .surface__stack {
+    aspect-ratio: auto;
+    height: auto;
+  }
+  .wa-body {
+    overflow: visible;
+    container-type: normal;
+  }
+  .wa-stack {
+    transform: none;
+  }
+}
+
+/* ---- prefers-reduced-motion: animasyon durur, statik + okunur ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* scroll-timeline'a bağlı animasyonlar süre override'ıyla durmaz;
+     açıkça kapat ve accent'i marka kırmızısına sabitle. */
+  body,
+  .screen--boot,
+  .screen--wa,
+  .heading--hero,
+  .heading--wa {
+    animation: none !important;
+  }
+  :root {
+    --accent: var(--accent-red);
+  }
+  .stage-scroll {
+    min-height: 0;
+  }
+  .stage {
+    position: static;
+    height: auto;
+    padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  .screen--boot {
+    display: none;
+  }
+  .screen--wa {
+    position: relative;
+    opacity: 1;
+  }
+  .surface__stack {
+    max-height: none;
+  }
+  .heading {
+    position: relative !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .headings {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  /* WABA sohbeti: tüm mesajlar statik ve tam okunur, pulse yok */
+  .stage .surface__stack {
+    aspect-ratio: auto;
+    height: auto;
+  }
+  .wa-body {
+    overflow: visible;
+    container-type: normal;
+  }
+  .wa-stack,
+  .wa-stack [data-b],
+  .wa-link {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

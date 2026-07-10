@@ -1,0 +1,32 @@
+---
+// Sahne 2 — Randevular. Yüzey sabit çapa (sticky) kalır; içindeki liste
+// scroll'a bağlı yukarı kayar. Mekanik + düzen scenes.css'te (--scene2).
+import ScreenSurface from './ScreenSurface.astro';
+import AppointmentsScreen from './screens/AppointmentsScreen.astro';
+---
+
+<section class="scene2-scroll">
+  <div class="scene-pin">
+    <div class="scene-grid">
+      <div class="scene-grid__text">
+        <p class="scene-eyebrow">
+          <span class="scene-eyebrow__tick"></span>SAHNE 02 · RANDEVULAR
+        </p>
+        <h2 class="scene-title">
+          Randevularınızı <span class="scene-accent">kolaylıkla</span> takip edin,
+          düzenleyin.
+        </h2>
+        <p class="scene-sub">
+          Gün boyu akan randevular tek, sakin bir ekranda. Kaydırın, düzenleyin,
+          hiçbirini kaçırmayın.
+        </p>
+      </div>
+
+      <div class="scene-grid__surface">
+        <ScreenSurface>
+          <AppointmentsScreen />
+        </ScreenSurface>
+      </div>
+    </div>
+  </div>
+</section>

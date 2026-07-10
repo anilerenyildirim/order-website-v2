@@ -1,0 +1,104 @@
+/* =============================================================
+   surface.css — ScreenSurface: "boşlukta yüzen çerçevesiz ekran"
+   Çerçeve/bezel YOK. Yumuşak gölge/glow = "yüzme" hissinin sırrı.
+   Kenar accent yansıması tek --accent'ten okur.
+   ============================================================= */
+
+.surface {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  overflow: hidden;
+  isolation: isolate;
+
+  /* Yumuşak, geniş, temaya-uyumlu gölge + hafif accent glow.
+     dark: derinlik gölgesi + accent glow (ortamla morph eder). */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 24px 60px -18px var(--surface-shadow),
+    /* accent glow: transparent yerine accent'in kendi rgb'si alfa 0.4 →
+       çamurlu değil, temiz sönen ışık */
+    0 60px 120px -40px rgb(from var(--accent) r g b / 0.4);
+
+  /* Kenar accent yansıması: üst/sol kenar --accent'i yakalar.
+     Gerisi karanlıkta erir → köşe ışığı yüzeyde "belli olur". */
+  border-top: 1px solid color-mix(in srgb, var(--accent) 45%, var(--edge));
+  border-left: 1px solid color-mix(in srgb, var(--accent) 28%, var(--edge));
+  border-right: 1px solid var(--edge);
+  border-bottom: 1px solid var(--edge);
+
+  transition:
+    box-shadow 0.3s var(--ease-soft),
+    transform 0.5s var(--ease-soft);
+}
+
+/* Kenarların sayfaya yumuşak erimesi — ince iç highlight + iç gölge
+   (sert kesik yok). */
+.surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.06)),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    inset 0 -40px 60px -50px rgba(0, 0, 0, 0.6);
+}
+
+/* Ekran içeriği yığını — boot ve WhatsApp burada üst üste crossfade */
+.surface__stack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400 / 720; /* portrait UI — mobilde "uygulamanın kendisi" */
+  max-height: min(78dvh, 760px);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  will-change: opacity;
+}
+
+/* Çok hafif perspektif tilt — yalnız masaüstü/geniş; mobilde düz */
+@media (min-width: 900px) and (pointer: fine) {
+  .surface {
+    transform: perspective(1600px) rotateY(-3deg) rotateX(1.5deg);
+  }
+  .surface:hover {
+    transform: perspective(1600px) rotateY(-1.5deg) rotateX(0.75deg)
+      translateY(-4px);
+  }
+}
+
+/* Liquid glass: ÖLÇÜLÜ. Yalnız statik küçük alanlarda (yüzey üst bar). */
+.glass-bar {
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Mobilde blur yarıçapı kısılır (FPS) */
+@media (max-width: 640px) {
+  .glass-bar {
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+  }
+}
+
+/* Reduced motion: tilt/geçiş kapalı, düz dur */
+@media (prefers-reduced-motion: reduce) {
+  .surface {
+    transform: none !important;
+    transition: none;
+  }
+}

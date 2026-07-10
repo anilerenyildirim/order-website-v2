@@ -1,0 +1,292 @@
+/* =============================================================
+   scenes.css — Sahne 2 (yüzey içi kayan liste) + Sahne 3 (pinli sektör
+   crossfade döngüsü). Her sahne kendi view-timeline'ını yayınlar; içindeki
+   animasyonlar ondan okur (native CSS scroll-driven, JS yok).
+   Ortam ışığı bu iki sahnede KIRMIZI (var(--accent) varsayılan) — morph yok.
+   Yalnız transform/opacity. overflow: clip (hidden değil) → sticky sağlığı.
+   ============================================================= */
+
+/* ---- Ortak sahne iskeleti ---- */
+.scene-pin {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+}
+.scene-grid {
+  width: min(1180px, 100% - 2.5rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+  align-items: center;
+}
+/* Grid/flex blowout'u önle (uzun başlık/liste track'e sığsın) */
+.scene-grid__text,
+.scene-grid__surface {
+  min-width: 0;
+}
+.scene-grid__surface {
+  display: flex;
+  justify-content: center;
+}
+:where(.scene-grid__surface) .surface {
+  max-width: 380px;
+}
+
+/* ---- Ortak başlık (Hero diliyle tutarlı) ---- */
+.scene-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scene-eyebrow__tick {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+  background: var(--accent); /* kırmızı ortam vurgusu */
+}
+.scene-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4.6vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-strong);
+  text-wrap: balance;
+  margin-top: 1rem;
+}
+.scene-accent {
+  position: relative;
+  white-space: nowrap;
+}
+.scene-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0.04em;
+  width: 100%;
+  height: 0.06em;
+  background: color-mix(in srgb, var(--accent) 85%, transparent);
+  border-radius: 2px;
+}
+.scene-sub {
+  max-width: 40ch;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.1vw + 0.6rem, 1.12rem);
+  line-height: 1.6;
+}
+
+/* ---- Masaüstü: iki sütun (başlık sol, yüzey sağ) ---- */
+@media (min-width: 900px) {
+  .scene-grid {
+    grid-template-columns: 1fr 0.95fr;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .scene-grid__text {
+    order: 1;
+  }
+  .scene-grid__surface {
+    order: 2;
+    justify-content: flex-end;
+  }
+  :where(.scene-grid__surface) .surface {
+    max-width: 400px;
+  }
+}
+/* ---- Mobil: yüzey üstte, başlık altta (aynı iç mekanik) ---- */
+@media (max-width: 899px) {
+  .scene-grid__surface {
+    order: 1;
+  }
+  .scene-grid__text {
+    order: 2;
+  }
+  :where(.scene-grid__surface) .surface {
+    max-width: min(340px, 82vw);
+  }
+}
+
+/* ---- Sahne yükseklikleri + view-timeline yayını ---- */
+.scene2-scroll {
+  position: relative;
+  min-height: 200vh; /* yüzey içi kayma mesafesi */
+  view-timeline-name: --scene2;
+  view-timeline-axis: block;
+}
+.scene3-scroll {
+  position: relative;
+  min-height: 360vh; /* 4 sektör x kayma */
+  view-timeline-name: --scene3;
+  view-timeline-axis: block;
+}
+@media (max-width: 899px) {
+  /* mobilde uzun pin "takıldı" hissi verir → kısa pin */
+  .scene3-scroll {
+    min-height: 200vh;
+  }
+}
+
+/* =============================================================
+   Scroll-driven mekanik — yalnız native scroll-timeline destekleniyorsa
+   ============================================================= */
+@supports (animation-timeline: view()) {
+  /* --- Sahne 2: yüzey sabit çapa, İÇİNDEKİ liste yukarı kayar ---
+     100cqh = kırpan pencere (.ls-viewport, container-type:size) yüksekliği,
+     100% = listenin kendi yüksekliği → son durak listenin altını pencere
+     altına tam hizalar (deterministik, px hesabı gerektirmez).
+     Başta/sonda plato: yüzey girerken/çıkarken liste sabit, pin ortasında kayar. */
+  @keyframes ls-scroll {
+    0%,
+    16% {
+      transform: translateY(0);
+    }
+    84%,
+    100% {
+      transform: translateY(calc(100cqh - 100%));
+    }
+  }
+  .ls-list {
+    animation-name: ls-scroll;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene2;
+    will-change: transform;
+  }
+
+  /* --- Sahne 3: 4 sektör crossfade (yalnız opacity) ---
+     Katmanlar zaman ekseninde offset'li plato + geçişle sıralanır. */
+  @keyframes sec-1 {
+    0%,
+    20% {
+      opacity: 1;
+    }
+    27%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes sec-2 {
+    0%,
+    18% {
+      opacity: 0;
+    }
+    25%,
+    45% {
+      opacity: 1;
+    }
+    52%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes sec-3 {
+    0%,
+    43% {
+      opacity: 0;
+    }
+    50%,
+    70% {
+      opacity: 1;
+    }
+    77%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes sec-4 {
+    0%,
+    68% {
+      opacity: 0;
+    }
+    75%,
+    100% {
+      opacity: 1;
+    }
+  }
+  .sector {
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene3;
+    will-change: opacity;
+  }
+  .sector:nth-child(1) {
+    animation-name: sec-1;
+  }
+  .sector:nth-child(2) {
+    animation-name: sec-2;
+  }
+  .sector:nth-child(3) {
+    animation-name: sec-3;
+  }
+  .sector:nth-child(4) {
+    animation-name: sec-4;
+  }
+}
+
+/* =============================================================
+   Fallback: scroll-timeline YOK → pin/scrub kapalı, statik + okunur
+   ============================================================= */
+@supports not (animation-timeline: view()) {
+  .scene2-scroll,
+  .scene3-scroll {
+    min-height: 0;
+  }
+  .scene2-scroll .scene-pin,
+  .scene3-scroll .scene-pin {
+    position: static;
+    height: auto;
+    padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  /* Sahne 2: liste statik (üst kısım görünür) */
+  .scene2-scroll .ls-list {
+    transform: none;
+  }
+  /* Sahne 3: sektörler kısa statik istif */
+  .scene3-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene3-scroll .sector {
+    position: relative;
+    inset: auto;
+    height: auto;
+    opacity: 1;
+  }
+}
+
+/* ---- prefers-reduced-motion: scrub durur, içerik statik ve okunur ---- */
+@media (prefers-reduced-motion: reduce) {
+  .scene2-scroll,
+  .scene3-scroll {
+    min-height: 0;
+  }
+  .scene2-scroll .scene-pin,
+  .scene3-scroll .scene-pin {
+    position: static;
+    height: auto;
+    padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  .scene2-scroll .ls-list {
+    transform: none !important;
+    animation: none !important;
+  }
+  .scene3-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene3-scroll .sector {
+    position: relative !important;
+    inset: auto;
+    height: auto;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,126 @@
+---
+// BootScreen — telefon "boot" hissi: koyu ekran → ORDER wordmark
+// fade + scale ile açılır. Saf CSS keyframe. Scroll'da WhatsApp'a crossfade.
+---
+
+<div class="screen screen--boot" aria-hidden="true">
+  <div class="boot">
+    <div class="boot__mark">
+      <span class="boot__word">ORDER</span>
+      <span class="boot__rule"></span>
+    </div>
+    <span class="boot__hint">Kaydırarak başlayın</span>
+  </div>
+</div>
+
+<style>
+  .screen--boot {
+    z-index: 2;
+    background:
+      radial-gradient(
+        90% 60% at 50% 38% in oklab,
+        rgb(from var(--accent) r g b / 0.1),
+        rgb(from var(--accent) r g b / 0) 70%
+      ),
+      var(--surface);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .boot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .boot__mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    /* wordmark fade + scale in */
+    animation: boot-in 1.15s var(--ease-soft) 0.15s both;
+  }
+
+  .boot__word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+    letter-spacing: 0.14em;
+    color: var(--text-strong);
+    padding-left: 0.14em; /* letter-spacing optik dengesi */
+  }
+
+  /* Altın yalnız ince çizgi/glint — dolgu YOK.
+     Sadece transform (scaleX) ile açılır — layout-tetikleme YOK. */
+  .boot__rule {
+    width: 68%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold),
+      transparent
+    );
+    transform: scaleX(0);
+    transform-origin: center;
+    animation: boot-rule 1s var(--ease-soft) 0.7s both;
+  }
+
+  .boot__hint {
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    opacity: 0;
+    animation: boot-hint 2.6s var(--ease-inout) 1.3s infinite;
+  }
+
+  @keyframes boot-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes boot-rule {
+    from {
+      transform: scaleX(0);
+      opacity: 0;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+  @keyframes boot-hint {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    40%,
+    60% {
+      opacity: 0.85;
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boot__mark,
+    .boot__rule,
+    .boot__hint {
+      animation: none;
+    }
+    .boot__rule {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    .boot__hint {
+      opacity: 0.85;
+    }
+  }
+</style>

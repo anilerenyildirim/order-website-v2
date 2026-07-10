@@ -1,0 +1,288 @@
+---
+// WhatsAppScreen — Sahne 1 "yaşayan içerik": gerçek WABA akışı (temsili).
+// Mesajlar SCROLL-SCRUB: her baloncuk --stage ilerlemesine bağlı sıralı reveal
+// eder (scroll.css, animation-range). Sohbet yığını yukarı kayar → en yeni hep
+// görünür (Sahne 2'deki 100cqh deseni). Ortam bu sahnede yeşil (accent morph).
+// Zaman-bağlı döngü YOK — kullanıcı mesajları scroll'suz geçemez.
+// Müşteri (giden) sağda, ORDER/işletme template'i (gelen) solda.
+---
+
+<div class="screen screen--wa">
+  <header class="wa-top glass-bar">
+    <span class="wa-avatar" aria-hidden="true">K</span>
+    <span class="wa-id">
+      <span class="wa-name">Kadir Berber</span>
+      <span class="wa-status">işletme hesabı</span>
+    </span>
+  </header>
+
+  <div class="wa-body">
+    <div class="wa-stack">
+      <div class="wa-day" data-b="0">BUGÜN</div>
+
+      <!-- Müşteri: tetik kelime -->
+      <div class="wa-msg wa-msg--out" data-b="1">Randevu</div>
+
+      <!-- ORDER template: karşılama + tıklanabilir link kartı (Sahne 4'e köprü) -->
+      <div class="wa-card wa-msg--in" data-b="2">
+        <p class="wa-card__p">Merhaba! Randevunuzu birlikte oluşturalım.</p>
+        <a class="wa-link" href="#demo">
+          <span class="wa-link__label">Randevu almak için:</span>
+          <span class="wa-link__url">cabukrandevu.com/kadir-berber</span>
+        </a>
+      </div>
+
+      <!-- ORDER template: neredeyse tamamlandı + onay/iptal (statik kart) -->
+      <div class="wa-card wa-msg--in" data-b="3">
+        <p class="wa-card__title">Randevunuz neredeyse tamamlandı</p>
+        <dl class="wa-detail">
+          <div><dt>Hizmet</dt><dd>Saç kesimi</dd></div>
+          <div><dt>Tarih</dt><dd>Yarın 14:00</dd></div>
+        </dl>
+        <div class="wa-actions">
+          <span class="wa-btn wa-btn--ok">Onayla</span>
+          <span class="wa-btn wa-btn--no">İptal</span>
+        </div>
+      </div>
+
+      <!-- Müşteri: onay -->
+      <div class="wa-msg wa-msg--out" data-b="4">✅ Onay</div>
+
+      <!-- ORDER: onaylandı -->
+      <div class="wa-card wa-msg--in wa-card--done" data-b="5">
+        <p class="wa-card__title">✅ Randevunuz Onaylandı!</p>
+        <p class="wa-card__sum">Saç kesimi · Yarın 14:00 · Kadir Berber</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wa-input" aria-hidden="true">
+    <span class="wa-input__field">Mesaj yazın</span>
+    <span class="wa-input__send"></span>
+  </div>
+</div>
+
+<style>
+  .screen--wa {
+    z-index: 1;
+    /* WhatsApp bağlamı: hafif yeşil zemin dokunuşu (accent morph zaten
+       kenar + köşe ışığını yeşile çeker). */
+    background:
+      radial-gradient(
+        100% 55% at 50% 0% in oklab,
+        rgb(from var(--ctx-green) r g b / 0.12),
+        rgb(from var(--ctx-green) r g b / 0) 60%
+      ),
+      var(--surface);
+  }
+
+  /* --- Üst bar (statik, glass ölçülü) --- */
+  .wa-top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1.1rem;
+    flex: 0 0 auto;
+  }
+  .wa-avatar {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ctx-green) 40%, var(--surface-2));
+    color: var(--text-strong);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .wa-id {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .wa-name {
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 0.98rem;
+  }
+  .wa-status {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* --- Kırpan pencere: iç yığın burada kayar (container-type:size → 100cqh) --- */
+  .wa-body {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: clip;
+    container-type: size;
+  }
+  .wa-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 0.9rem 0.6rem;
+  }
+
+  .wa-day {
+    align-self: center;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+  }
+
+  /* --- Baloncuklar --- */
+  .wa-msg {
+    max-width: 82%;
+    width: fit-content;
+    padding: 0.6rem 0.85rem;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .wa-msg--in {
+    align-self: flex-start;
+    background: var(--surface-2);
+    border-top-left-radius: 5px;
+  }
+  .wa-msg--out {
+    align-self: flex-end;
+    background: var(--ctx-green-bubble);
+    border-top-right-radius: 5px;
+    color: var(--text-strong);
+  }
+
+  /* --- Template kartları (gelen / ORDER) --- */
+  .wa-card {
+    align-self: flex-start;
+    max-width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 16px;
+    border-top-left-radius: 5px;
+    background: var(--surface-2);
+  }
+  .wa-card__p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .wa-card__title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+  .wa-card__sum {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .wa-card--done {
+    border: 1px solid color-mix(in srgb, var(--ctx-green) 42%, var(--edge));
+  }
+
+  /* Tıklanabilir link kartı — vurgulu, ortam accent'ini (yeşil) yakalar */
+  .wa-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-decoration: none;
+    padding: 0.6rem 0.7rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    transform-origin: left center;
+  }
+  .wa-link__label {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .wa-link__url {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  /* Detay satırları */
+  .wa-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+  }
+  .wa-detail > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.84rem;
+  }
+  .wa-detail dt {
+    color: var(--muted);
+    margin: 0;
+  }
+  .wa-detail dd {
+    color: var(--text-strong);
+    margin: 0;
+  }
+
+  /* Onay / İptal (statik) */
+  .wa-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.1rem;
+  }
+  .wa-btn {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 0.5rem 0.6rem;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .wa-btn--ok {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .wa-btn--no {
+    color: var(--text);
+    border: 1px solid var(--edge);
+  }
+
+  /* --- Giriş çubuğu (dekoratif) --- */
+  .wa-input {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
+  }
+  .wa-input__field {
+    flex: 1 1 auto;
+    padding: 0.6rem 0.9rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .wa-input__send {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--accent);
+    position: relative;
+  }
+  .wa-input__send::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-contrast);
+    clip-path: polygon(20% 20%, 82% 50%, 20% 80%, 32% 50%);
+  }
+</style>

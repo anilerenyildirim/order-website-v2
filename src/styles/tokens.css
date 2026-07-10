@@ -1,0 +1,87 @@
+/* =============================================================
+   tokens.css — TEK KAYNAK: renk / tema / tipografi token'ları
+   Marka: Siyah + Beyaz + Kırmızı. Kırmızı = marka + varsayılan ortam ışığı.
+   Hibrit dark/light: prefers-color-scheme, saf CSS. JS YOK, FOUC YOK.
+   ============================================================= */
+
+/* --accent canlı bir custom property'dir: köşe ışığı, cam kenar ve CTA
+   hepsi ondan okur. @property ile kaydedilir → sahne sahne yumuşak
+   interpolasyon (film color-grade). Fallback: statik kırmızı. */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ce1b2e;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* --- DARK (ANA tema) --- */
+  --bg: #0a0a0b; /* siyah ama derinlikli */
+  --bg-abyss: #000000; /* yalnız en dip boşluklar */
+  --surface: #141417; /* yüzen yüzey */
+  --surface-2: #1d1d21;
+  --text: #f4f3f1; /* kırık beyaz — gövde */
+  --text-strong: #ffffff; /* vurgu */
+  --muted: #9b9ba1; /* ikincil metin */
+
+  --accent-red: #ce1b2e; /* marka kırmızısı + varsayılan ortam */
+  --accent-press: #a8142a; /* basış */
+  --accent-contrast: #ffffff; /* accent üstü metin */
+  --accent-green: #4e8d6e; /* yalnız WhatsApp bağlamı (ortam) */
+
+  --gold: #c9a227; /* yalnız çizgi / glint — ASLA dolgu */
+  --gold-text: #d9be6b; /* gerektiğinde altın metin */
+
+  --ctx-green: #4e8d6e; /* WhatsApp bağlamı */
+  --ctx-green-bubble: #16241e; /* WA baloncuk zemini */
+
+  --edge: rgba(255, 255, 255, 0.08); /* cam hairline */
+  --edge-gold: rgba(201, 162, 39, 0.35); /* altın glint */
+
+  /* Türetilmiş / yardımcı */
+  --surface-shadow: rgba(0, 0, 0, 0.55);
+  --hairline: rgba(255, 255, 255, 0.06);
+
+  /* Tipografi — self-hosted variable; --font-display swap edilebilir */
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-display: 'Fraunces Variable', 'Geist Variable', Georgia,
+    'Times New Roman', serif;
+
+  /* Ritim */
+  --step-fluid: clamp(1rem, 0.6rem + 1.5vw, 1.25rem);
+  --radius-surface: clamp(20px, 2.2vw, 32px);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1); /* yumuşak ease-out */
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* --- LIGHT (hibrit ikincil) — sistem teması dinlenir, toggle YOK --- */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f7f6f3;
+    --bg-abyss: #eceae5;
+    --surface: #ffffff;
+    --surface-2: #f2f1ed;
+    --text: #17171a;
+    --text-strong: #000000;
+    --muted: #5b5b61;
+
+    --accent-red: #b3172a; /* kontrast için koyulaştırılmış */
+    --accent-press: #8f1122;
+    --accent-contrast: #ffffff;
+    --accent-green: #2f6b4f;
+
+    --gold: #c9a227; /* çizgi hâlâ altın */
+    --gold-text: #7e6414; /* metinde bronz */
+
+    --ctx-green: #2f6b4f;
+    --ctx-green-bubble: #e6efe9;
+
+    --edge: rgba(0, 0, 0, 0.08);
+    --edge-gold: rgba(201, 162, 39, 0.4);
+
+    --surface-shadow: rgba(20, 20, 30, 0.18);
+    --hairline: rgba(0, 0, 0, 0.06);
+  }
+}

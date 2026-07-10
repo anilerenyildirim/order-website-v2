@@ -1,0 +1,88 @@
+---
+// Sahne 3 — 9 sektör (pinli crossfade döngü). Başlık + yüzey pinlenir; scroll
+// ilerledikçe 4 sektör ekranı crossfade eder (berber -> dövme -> oto yıkama ->
+// spor salonu). Mekanik scenes.css'te (--scene3). Ortam kırmızı, morph yok.
+import ScreenSurface from './ScreenSurface.astro';
+import SectorScreen from './screens/SectorScreen.astro';
+
+const sectors = [
+  {
+    name: 'Kadir Berber',
+    module: 'Sıra & Randevu',
+    icon: 'scissors' as const,
+    rows: [
+      { a: 'Sıra No 14', b: 'Ortalama bekleme 15 dk', t: 'Aktif' },
+      { a: 'Ahmet Yıldız', b: 'Saç + sakal', t: 'Sırada' },
+      { a: 'Mert Can', b: 'Saç kesimi', t: 'Sırada' },
+      { a: 'Bugün', b: '23 müşteri', t: '+18%' },
+    ],
+  },
+  {
+    name: 'Ink & Co. Dövme',
+    module: 'Seans & Tasarım',
+    icon: 'needle' as const,
+    rows: [
+      { a: 'Elif — Kol tasarımı', b: '3. seans / 5', t: 'Bugün' },
+      { a: 'Kapora', b: 'Alındı · 500₺', t: 'Onaylı' },
+      { a: 'Yeni tasarım', b: 'Minimalist · orta boy', t: 'Taslak' },
+      { a: 'Sanatçı', b: 'Deniz K.', t: 'Uygun' },
+    ],
+  },
+  {
+    name: 'ParlaK Oto Yıkama',
+    module: 'Paket & Araç',
+    icon: 'car' as const,
+    rows: [
+      { a: '34 ABC 123', b: 'Detaylı iç-dış', t: 'Yıkanıyor' },
+      { a: '06 XYZ 90', b: 'Hızlı dış yıkama', t: 'Sırada' },
+      { a: 'Paketler', b: 'Gold · Premium · Hızlı' },
+      { a: 'Bugün', b: '41 araç', t: '+12%' },
+    ],
+  },
+  {
+    name: 'Form Spor Salonu',
+    module: 'Üyelik & Ders',
+    icon: 'dumbbell' as const,
+    rows: [
+      { a: 'Ayça — Pilates', b: '18:00 dersi', t: '12 kişi' },
+      { a: 'Üyelik', b: 'Aktif 214 üye', t: '+9' },
+      { a: 'Yenileme', b: 'Bu hafta 16 üye', t: 'Hatırlat' },
+      { a: 'PT seansı', b: 'Burak ile', t: 'Dolu' },
+    ],
+  },
+];
+---
+
+<section class="scene3-scroll">
+  <div class="scene-pin">
+    <div class="scene-grid">
+      <div class="scene-grid__text">
+        <p class="scene-eyebrow">
+          <span class="scene-eyebrow__tick"></span>SAHNE 03 · SEKTÖRLER
+        </p>
+        <h2 class="scene-title">
+          <span class="scene-accent">9 farklı</span> işletme türüne özel modül.
+        </h2>
+        <p class="scene-sub">
+          Berber, dövme salonu, oto yıkama, spor salonu ve dahası — her sektör
+          kendi diliyle, aynı sakin arayüzde.
+        </p>
+      </div>
+
+      <div class="scene-grid__surface">
+        <ScreenSurface>
+          {
+            sectors.map((s) => (
+              <SectorScreen
+                name={s.name}
+                module={s.module}
+                icon={s.icon}
+                rows={s.rows}
+              />
+            ))
+          }
+        </ScreenSurface>
+      </div>
+    </div>
+  </div>
+</section>

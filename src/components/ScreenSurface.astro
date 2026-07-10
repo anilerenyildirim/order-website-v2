@@ -1,0 +1,15 @@
+---
+// ScreenSurface — "boşlukta yüzen çerçevesiz ekran yüzeyi".
+// Slot tabanlı: içine herhangi bir <screen> girer (boot, whatsapp, ...).
+// Çerçeve/bezel YOK. Gölge/glow + kenar accent → "yüzme" hissi.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['surface', className]}>
+  <div class="surface__stack">
+    <slot />
+  </div>
+</div>

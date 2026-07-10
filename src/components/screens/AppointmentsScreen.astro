@@ -1,0 +1,203 @@
+---
+// AppointmentsScreen — Sahne 2 "yüzey içi kayan liste" ispatı.
+// Temsili (klon DEĞİL) randevu listesi; ekrandan uzun. Yüzey sabit çapa
+// kalırken .ls-list scroll'a bağlı yukarı kayar (scenes.css --scene2).
+interface Appt {
+  name: string;
+  svc: string;
+  time: string;
+  st: 'now' | 'ok' | 'wait';
+}
+const appts: Appt[] = [
+  { name: 'Ayşe Kaya', svc: 'Saç kesimi', time: '09:00', st: 'ok' },
+  { name: 'Mert Demir', svc: 'Sakal tıraşı', time: '09:30', st: 'ok' },
+  { name: 'Elif Şahin', svc: 'Saç boyası', time: '10:00', st: 'ok' },
+  { name: 'Can Yılmaz', svc: 'Cilt bakımı', time: '10:45', st: 'now' },
+  { name: 'Zeynep Ak', svc: 'Manikür', time: '11:15', st: 'wait' },
+  { name: 'Burak Öz', svc: 'Saç kesimi', time: '11:45', st: 'wait' },
+  { name: 'Derya Gün', svc: 'Fön & şekil', time: '12:30', st: 'wait' },
+  { name: 'Kaan Aslan', svc: 'Sakal tıraşı', time: '13:00', st: 'wait' },
+  { name: 'Selin Yalın', svc: 'Ağda', time: '13:30', st: 'wait' },
+  { name: 'Emre Koç', svc: 'Saç kesimi', time: '14:00', st: 'wait' },
+  { name: 'Nur Aydın', svc: 'Saç boyası', time: '14:45', st: 'wait' },
+  { name: 'Ozan Kurt', svc: 'Masaj', time: '15:30', st: 'wait' },
+  { name: 'Buse Er', svc: 'Cilt bakımı', time: '16:00', st: 'wait' },
+  { name: 'Deniz Ova', svc: 'Manikür', time: '16:30', st: 'wait' },
+  { name: 'Arda Tan', svc: 'Saç kesimi', time: '17:00', st: 'wait' },
+  { name: 'Ece Bulut', svc: 'Fön & şekil', time: '17:30', st: 'wait' },
+];
+const initials = (n: string) =>
+  n
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+const stLabel: Record<Appt['st'], string> = {
+  now: 'Sırada',
+  ok: 'Tamamlandı',
+  wait: 'Bekliyor',
+};
+---
+
+<div class="screen screen--list">
+  <header class="ls-top glass-bar">
+    <span class="ls-title">Randevular</span>
+    <span class="ls-sub">Bugün · {appts.length} randevu</span>
+  </header>
+
+  <div class="ls-viewport">
+    <ul class="ls-list">
+      {
+        appts.map((a) => (
+          <li class:list={['ls-row', `is-${a.st}`]}>
+            <span class="ls-av">{initials(a.name)}</span>
+            <span class="ls-info">
+              <span class="ls-name">{a.name}</span>
+              <span class="ls-svc">{a.svc}</span>
+            </span>
+            <span class="ls-time">{a.time}</span>
+            <span class="ls-status">
+              <i class="ls-dot" />
+              <span class="ls-st">{stLabel[a.st]}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .screen--list {
+    background: var(--surface);
+  }
+
+  /* Üst bar (statik, glass ölçülü) */
+  .ls-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.9rem 1.1rem;
+    flex: 0 0 auto;
+  }
+  .ls-title {
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 1rem;
+  }
+  .ls-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  /* Kırpan pencere — iç liste burada kayar. container-type:size → 100cqh
+     scenes.css keyframe'inde pencere yüksekliğini verir. */
+  .ls-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: clip;
+    container-type: size;
+  }
+  .ls-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem 0.6rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .ls-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.55rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+  }
+  .ls-av {
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .ls-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .ls-name {
+    color: var(--text-strong);
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ls-svc {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .ls-time {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ls-status {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 5.6rem;
+    justify-content: flex-end;
+  }
+  .ls-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--muted);
+    flex: 0 0 auto;
+  }
+  .ls-st {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* Durum kodlaması palet-güvenli: kırmızı (sırada) + nötr tonlar.
+     Yeni renk YOK — yeşil/altın bu sahnede kullanılmaz. */
+  .is-now .ls-dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .is-now .ls-st {
+    color: var(--text);
+  }
+  .is-ok .ls-dot {
+    background: color-mix(in srgb, var(--text) 40%, transparent);
+  }
+  .is-wait .ls-dot {
+    background: transparent;
+    border: 1.5px solid var(--edge);
+  }
+
+  /* Dar yüzeyde durum metnini gizle, nokta kalsın */
+  @media (max-width: 380px) {
+    .ls-st {
+      display: none;
+    }
+    .ls-status {
+      min-width: 0;
+    }
+  }
+</style>

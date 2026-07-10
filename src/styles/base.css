@@ -1,0 +1,133 @@
+/* =============================================================
+   base.css — reset, gövde, ORTAM IŞIĞI, tipografi tabanı
+   Tailwind 4 (CSS-first) yalnız layout/utility için buradan gelir.
+   ============================================================= */
+@import 'tailwindcss';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* timeline-scope: --stage view-timeline'ını tüm belgeye görünür kılar,
+     böylece <body>'deki accent morph ve derindeki crossfade'ler aynı
+     tek zaman çizgisinden okur. */
+  timeline-scope: --stage;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--step-fluid);
+  line-height: 1.55;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* clip: hidden gibi taşmayı keser ama scroll-container YARATMAZ →
+     sticky/scroll-timeline (ScreenSurface sabit-çapa) sağlığı korunur. */
+  overflow-x: clip;
+}
+
+/* ---- ORTAM IŞIĞI: accent = köşeden vuran spotlight ----
+   Tek radial-gradient katmanı, siyah zemin üstünde. Düşük opaklık,
+   abartısız. backdrop-filter YOK → hafif. Rengi --accent'ten okur;
+   --accent scroll'a bağlı morph edince ışık da morph eder. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* in oklab + son durak accent'in KENDİ rgb'si alfa 0 (transparent = şeffaf
+     siyah → çamurlu halka/bant yapar). Böylece sönüm banding'siz, kaymak gibi. */
+  background:
+    radial-gradient(
+      120% 90% at 14% 8% in oklab,
+      rgb(from var(--accent) r g b / 0.26),
+      rgb(from var(--accent) r g b / 0) 58%
+    ),
+    radial-gradient(
+      90% 70% at 92% 100% in oklab,
+      rgb(from var(--accent) r g b / 0.12),
+      rgb(from var(--accent) r g b / 0) 60%
+    );
+  /* Tek --accent'ten okuduğu için morph "canlı" hisseder. */
+  transition: background 0.2s linear;
+}
+
+/* En dip boşluk vinyeti — saf siyaha yalnız kenarlarda in */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 120% at 50% 40% in oklab,
+    rgb(from var(--bg-abyss) r g b / 0) 55%,
+    var(--bg-abyss) 130%
+  );
+  opacity: 0.7;
+}
+
+/* Dither/noise — banding'i KESİN bitirir + ince film-grain dokusu.
+   Full-bleed sabit katman, inline SVG feTurbulence data-URI, animasyon YOK →
+   reduced-motion'da da statik ve temiz. Neredeyse sıfır ağırlık. */
+.grain {
+  position: fixed;
+  inset: 0;
+  /* glow katmanları body::before/::after (z:0) ve #app (z:1) → grain ÜSTTE (z:2).
+     #app bir stacking-context olduğundan içindeki her şey grain'in altında kalır;
+     dither böylece tüm gradyanları etkiler. */
+  z-index: 2;
+  pointer-events: none;
+  /* Koyu zeminde overlay ~multiply gibi söner (banding tam sönüm bölgesinde
+     kalıyordu). normal blend + biraz daha opaklık → noise koyu #0A0A0B üstünde
+     de bandı kırar. feColorMatrix saturate 0 → renkli speckle değil nötr grain. */
+  opacity: 0.07;
+  mix-blend-mode: normal;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* İçerik ortam ışığının üstünde */
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: inherit;
+}
+
+/* Tipografi tabanı */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--text-strong);
+}
