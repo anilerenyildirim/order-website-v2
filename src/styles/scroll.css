@@ -208,11 +208,101 @@ main > section:last-child {
     animation-timeline: --stage;
     animation-range: contain 0% contain 100%;
   }
-  body {
-    animation-name: accent-morph, accent-gold;
+  /* --accent morph'u SAHNE BÖLÜMÜNE kapalı: body'de animate edilirse kalıtsal
+     custom property tüm belgeyi (834 düğüm) her karede geçersiz kılıyordu.
+     Bölüme alınca yalnız o sahnenin alt ağacı (~50-60 düğüm) recalc olur; görsel
+     sonuç aynı, çünkü accent okuyan öğeler zaten o sahnenin içinde. */
+  .stage-scroll {
+    animation-name: accent-morph;
+    animation-fill-mode: both;
+    animation-timeline: --stage;
+    animation-range: contain 0% contain 100%;
+  }
+  .scene6-scroll {
+    animation-name: accent-gold;
+    animation-fill-mode: both;
+    animation-timeline: --scene6;
+    animation-range: cover 0% cover 100%;
+  }
+
+  /* Ortam ışığı: SADECE opacity (compositor). Kırmızı katman, yeşil/altın
+     pencerelerinde söner; renk geçişi iki katmanın crossfade'inden doğar.
+     Yüzdeler accent-morph / accent-gold ile birebir aynı. */
+  @keyframes amb-red-stage {
+    0%,
+    6% {
+      opacity: 1;
+    }
+    14%,
+    82% {
+      opacity: 0;
+    }
+    96%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes amb-green {
+    0%,
+    6% {
+      opacity: 0;
+    }
+    14%,
+    82% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes amb-red-gold {
+    0%,
+    12% {
+      opacity: 1;
+    }
+    30%,
+    80% {
+      opacity: 0;
+    }
+    96%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes amb-gold {
+    0%,
+    12% {
+      opacity: 0;
+    }
+    30%,
+    80% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+  /* Kırmızı katman iki zaman çizgisinden okur (Sahne 1 yeşil + Sahne 6 altın);
+     Sahne 6 animasyonu fill-mode: none → aralığı dışında Sahne 1'inkini ezmez. */
+  .amb__l--red {
+    animation-name: amb-red-stage, amb-red-gold;
     animation-fill-mode: both, none;
     animation-timeline: --stage, --scene6;
     animation-range: contain 0% contain 100%, cover 0% cover 100%;
+  }
+  .amb__l--green {
+    animation-name: amb-green;
+    animation-fill-mode: both;
+    animation-timeline: --stage;
+    animation-range: contain 0% contain 100%;
+  }
+  .amb__l--gold {
+    animation-name: amb-gold;
+    animation-fill-mode: both;
+    animation-timeline: --scene6;
+    animation-range: cover 0% cover 100%;
   }
 
   /* --- Sahne 1 WABA mesajları: scroll-scrub sıralı reveal (stagger) ---
@@ -358,11 +448,21 @@ main > section:last-child {
   /* scroll-timeline'a bağlı animasyonlar süre override'ıyla durmaz;
      açıkça kapat ve accent'i marka kırmızısına sabitle. */
   body,
+  .stage-scroll,
+  .scene6-scroll,
   .screen--boot,
   .screen--wa,
   .heading--hero,
   .heading--wa {
     animation: none !important;
+  }
+  /* Ortam ışığı: yalnız kırmızı katman, statik */
+  .amb__l {
+    animation: none !important;
+  }
+  .amb__l--green,
+  .amb__l--gold {
+    opacity: 0 !important;
   }
   :root {
     --accent: var(--accent-red);

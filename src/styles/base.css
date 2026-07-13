@@ -35,31 +35,70 @@ body {
   overflow-x: clip;
 }
 
-/* ---- ORTAM IŞIĞI: accent = köşeden vuran spotlight ----
-   Tek radial-gradient katmanı, siyah zemin üstünde. Düşük opaklık,
-   abartısız. backdrop-filter YOK → hafif. Rengi --accent'ten okur;
-   --accent scroll'a bağlı morph edince ışık da morph eder. */
-body::before {
-  content: '';
+/* ---- ORTAM IŞIĞI: köşeden vuran spotlight ----
+   ÜÇ SABİT KATMAN (kırmızı / yeşil / altın), aralarında OPACITY crossfade.
+   Renkleri statik token'lardan okur → gradyanlar bir kez raster'lanır, scroll
+   boyunca yalnız opacity değişir (compositor; sıfır style-recalc, sıfır repaint).
+
+   NEDEN: önce tek katman vardı ve rengini canlı var(--accent)'ten okuyordu;
+   --accent kalıtsal bir custom property olduğu için body üzerinde animate
+   edilince HER KAREDE tüm belgenin (834 düğüm) stili geçersiz kılınıyor ve
+   tam-ekran gradyan yeniden boyanıyordu. Ölçüm: Sahne 1'de 390ms style +
+   158ms paint; bu desenle 100ms / 1.2ms. Kasmanın kaynağı buydu.
+
+   in oklab + son durak rengin KENDİ rgb'si alfa 0 (transparent = şeffaf siyah
+   → çamurlu halka/bant yapar). Böylece sönüm banding'siz, kaymak gibi. */
+.amb {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* in oklab + son durak accent'in KENDİ rgb'si alfa 0 (transparent = şeffaf
-     siyah → çamurlu halka/bant yapar). Böylece sönüm banding'siz, kaymak gibi. */
+}
+.amb__l {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+.amb__l--red {
+  opacity: 1; /* varsayılan ortam: marka kırmızısı */
   background:
     radial-gradient(
       120% 90% at 14% 8% in oklab,
-      rgb(from var(--accent) r g b / 0.26),
-      rgb(from var(--accent) r g b / 0) 58%
+      rgb(from var(--accent-red) r g b / 0.26),
+      rgb(from var(--accent-red) r g b / 0) 58%
     ),
     radial-gradient(
       90% 70% at 92% 100% in oklab,
-      rgb(from var(--accent) r g b / 0.12),
-      rgb(from var(--accent) r g b / 0) 60%
+      rgb(from var(--accent-red) r g b / 0.12),
+      rgb(from var(--accent-red) r g b / 0) 60%
     );
-  /* Tek --accent'ten okuduğu için morph "canlı" hisseder. */
-  transition: background 0.2s linear;
+}
+.amb__l--green {
+  background:
+    radial-gradient(
+      120% 90% at 14% 8% in oklab,
+      rgb(from var(--accent-green) r g b / 0.26),
+      rgb(from var(--accent-green) r g b / 0) 58%
+    ),
+    radial-gradient(
+      90% 70% at 92% 100% in oklab,
+      rgb(from var(--accent-green) r g b / 0.12),
+      rgb(from var(--accent-green) r g b / 0) 60%
+    );
+}
+.amb__l--gold {
+  background:
+    radial-gradient(
+      120% 90% at 14% 8% in oklab,
+      rgb(from var(--gold) r g b / 0.26),
+      rgb(from var(--gold) r g b / 0) 58%
+    ),
+    radial-gradient(
+      90% 70% at 92% 100% in oklab,
+      rgb(from var(--gold) r g b / 0.12),
+      rgb(from var(--gold) r g b / 0) 60%
+    );
 }
 
 /* En dip boşluk vinyeti — saf siyaha yalnız kenarlarda in */

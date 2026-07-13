@@ -130,11 +130,20 @@ const appts = [
         v.play().catch(() => {});
       };
 
+      // Kaynagi bir ekran once bagla; sonra oynatmayi GORUNURLUGE bagla.
+      // (Yoksa video sahne gorunmezken de oynamaya devam eder: her karede bosuna
+      // decode + composite → sayfanin geri kalaninda kasma yapar.)
+      let attached = false;
       const io = new IntersectionObserver(
         (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
+          const visible = entries.some((e) => e.isIntersecting);
+          if (visible && !attached) {
+            attached = true;
             attach();
+          } else if (visible && attached) {
+            v.play().catch(() => {});
+          } else if (!visible && attached) {
+            v.pause();
           }
         },
         { rootMargin: '100% 0px' }, // bir ekran once hazirla

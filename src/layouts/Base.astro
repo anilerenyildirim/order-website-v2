@@ -37,6 +37,12 @@ const {
     <title>{title}</title>
   </head>
   <body>
+    <!-- Ortam ışığı: sabit renkli katmanlar, aralarında opacity crossfade -->
+    <div class="amb" aria-hidden="true">
+      <div class="amb__l amb__l--red"></div>
+      <div class="amb__l amb__l--green"></div>
+      <div class="amb__l amb__l--gold"></div>
+    </div>
     <div id="app">
       <slot />
     </div>
