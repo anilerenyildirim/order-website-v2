@@ -176,18 +176,17 @@ const appts = [
     top: 0;
     height: 100dvh;
   }
-  /* Video + poster ayni kutuyu doldurur; markaya oturt: desatur + koyu.
-     (Poster de ayni filtreden gecer → video baglanmasa da ton ayni kalir.) */
+  /* Video + poster ayni kutuyu doldurur.
+     RENK AYARI DOSYAYA GOMULU (ffmpeg: saturation .78, luma x.62, contrast 1.02)
+     → burada CSS `filter` YOK. Nedeni perf: video ustundeki bir CSS filtresi her
+     video karesinde yeniden uygulanir ve videonun compositor'daki hizli yolunu
+     (overlay) bozar → Sahne 7'ye ozel kasma. Grade'i degistirmek gerekirse
+     ffmpeg komutu commit mesajinda; CSS'e filter GERI EKLEME. */
   .s7-bg__video {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* Ham cekim parlak turkuaz. Markaya oturt ama SUYU OLDURME: orta desatur +
-       koyu ton. Cok sert desature edilirse gri duman gibi okunuyor, tatil hissi
-       kayboluyor; bu ayar dalgayi su olarak birakir, ustteki koyu marka overlay'i
-       ve kirmizi radial ortam isigi baskin kalir. */
-    filter: saturate(0.78) brightness(0.62) contrast(1.02);
   }
   .s7-bg__overlay {
     position: absolute;
@@ -216,6 +215,13 @@ const appts = [
     background: var(--surface);
     position: relative;
     overflow: clip;
+  }
+  /* Ust bar da ayni sebeple opak: arkasi opak ekran, blur gorunmuyor ama
+     arkadaki video her karede blur'u yeniden hesaplatiyordu. */
+  .s7-screen .glass-bar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface);
   }
   .s7-top {
     display: flex;
@@ -324,11 +330,13 @@ const appts = [
     gap: 0.65rem;
     padding: 0.7rem 0.85rem;
     border-radius: 14px;
-    background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+    /* backdrop-filter YOK: bildirimin arkasinda OPAK telefon ekrani var, blur
+       zaten gorunmuyordu; ama sayfa backdrop'unda oynayan video her karede
+       degistigi icin tarayici blur'u bosuna yeniden hesapliyordu (Sahne 7
+       kasmasinin ikinci kaynagi). Opak zemin ayni gorunumu bedavaya verir. */
+    background: color-mix(in srgb, var(--surface-2) 96%, var(--surface));
     border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--edge));
     box-shadow: 0 14px 30px -14px rgb(from var(--accent) r g b / 0.5);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     /* baslangic: gizli/yukarida — scenes.css --scene7 ile suzulur */
     opacity: 0;
     transform: translateY(-120%);
