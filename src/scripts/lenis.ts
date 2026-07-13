@@ -19,8 +19,14 @@ const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
 if (!prefersReduced && !isTouch) {
   const lenis = new Lenis({
-    duration: 1.05,
+    // TEMPERLENMİŞ TAKİP: sabit süre yerine üstel interpolasyon (lerp). Sert bir
+    // touchpad savuruşu hedefi uzağa taşısa bile scroll oraya YUMUŞAK yaklaşır;
+    // ara kareler atlanmaz → pinli sahnedeki adımlar/alt-durumlar sırayla akar,
+    // sıçrama olmaz. Düşük lerp = daha uzun, daha sakin takip.
+    lerp: 0.06,
     smoothWheel: true,
+    // Tek savuruşun taşıdığı mesafeyi biraz kıs → alt-durum atlama riski azalır.
+    wheelMultiplier: 0.9,
     // Touch'a dokunma: momentum'u tarayıcıya bırak.
     syncTouch: false,
     touchMultiplier: 0,
@@ -37,10 +43,14 @@ if (!prefersReduced && !isTouch) {
     duration: 0.9,
     debounce: 280,
   });
-  snap.addElements(
-    Array.from(document.querySelectorAll<HTMLElement>('main > section')),
-    { align: ['start'] },
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>('main > section'),
   );
+  // Son bölüm (Sahne 8) viewport'tan uzun → başına snap'lenince "Demo talep et"
+  // ve footer alt kenardan kırpılıyor. Onu SONA hizala: snap sayfa sonuna oturur.
+  snap.addElements(sections.slice(0, -1), { align: ['start'] });
+  const last = sections.at(-1);
+  if (last) snap.addElement(last, { align: ['end'] });
 
   let rafId = 0;
   function raf(time: number) {

@@ -1,10 +1,10 @@
 ---
 // Sahne 7 — "Her zaman, her yerde kontrol sizde" (duygusal doruk). Pinli-scrub:
-// bolum arka plani TATILE crossfade eder (tek AVIF, koyu overlay ile markaya
+// bolum arka plani TATILE crossfade eder (deniz VIDEOSU, koyu overlay ile markaya
 // oturur), sonra "Yeni randevu" bildirimi ustten suzulur, kisa dwell. Yuzey
 // sabit capa; icinde temsili Randevular ekrani. Ortam KIRMIZI (morph yok).
-// PLACEHOLDER: /media/holiday-*.avif stilize seascape; gercek deniz/kumsal
-// fotografi sonra ayni yol/isimle degistirilebilir.
+// Video turevleri: public/media/seashore.{webm,mp4} + poster (8sn dongu, sessiz).
+// Ham 4K kaynak media-src/ altinda (gitignore) — serve EDILMEZ.
 import ScreenSurface from './ScreenSurface.astro';
 
 const appts = [
@@ -19,17 +19,21 @@ const appts = [
        sticky pin. Katman bolumun disina TASMAZ → Sahne 8'i ortmez. -->
   <div class="s7-bg" aria-hidden="true">
     <div class="s7-bg__pin">
-      <img
-        class="s7-bg__img"
-        src="/media/holiday-1600.avif"
-        srcset="/media/holiday-960.avif 960w, /media/holiday-1600.avif 1600w"
-        sizes="100vw"
-        alt=""
-        width="1600"
-        height="1000"
-        loading="lazy"
-        decoding="async"
-      />
+      <!-- Deniz videosu. preload="none" + poster → LCP'ye girmez, sahne yaklasinca
+           kaynaklar JS ile baglanir (asagi). reduced-motion / veri-tasarrufu /
+           kucuk ekran → kaynak HIC baglanmaz, poster statik kalir. -->
+      <video
+        class="s7-bg__video"
+        id="s7Video"
+        poster="/media/seashore-poster.avif"
+        muted
+        loop
+        playsinline
+        preload="none"
+        width="1280"
+        height="720"
+        data-webm="/media/seashore.webm"
+        data-mp4="/media/seashore-web.mp4"></video>
       <div class="s7-bg__overlay"></div>
     </div>
   </div>
@@ -101,6 +105,45 @@ const appts = [
   </div>
 </section>
 
+<script>
+  // Video kaynagini SAHNE YAKLASINCA bagla → preload="none" + poster sayesinde
+  // ilk yuklemede tek bayt inmez (LCP video degil). Kaynak baglanmayan hallerde
+  // poster statik arka plan olarak kalir: reduced-motion, veri-tasarrufu, kucuk
+  // ekran (mobil butcesi once gelir), autoplay reddi.
+  const v = document.getElementById('s7Video') as HTMLVideoElement | null;
+  if (v) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as any).connection?.saveData === true;
+    const small = window.matchMedia('(max-width: 899px)').matches;
+
+    if (!reduced && !saveData && !small) {
+      const attach = () => {
+        const webm = document.createElement('source');
+        webm.type = 'video/webm';
+        webm.src = v.dataset.webm!;
+        const mp4 = document.createElement('source');
+        mp4.type = 'video/mp4';
+        mp4.src = v.dataset.mp4!;
+        v.append(webm, mp4);
+        v.load();
+        // Autoplay reddedilirse poster kalir — sessizce yut.
+        v.play().catch(() => {});
+      };
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            attach();
+          }
+        },
+        { rootMargin: '100% 0px' }, // bir ekran once hazirla
+      );
+      io.observe(v);
+    }
+  }
+</script>
+
 <style>
   .scene7-scroll {
     isolation: isolate; /* s7-bg z-index'i sahneye kapali kalsin */
@@ -124,12 +167,18 @@ const appts = [
     top: 0;
     height: 100dvh;
   }
-  .s7-bg__img {
+  /* Video + poster ayni kutuyu doldurur; markaya oturt: desatur + koyu.
+     (Poster de ayni filtreden gecer → video baglanmasa da ton ayni kalir.) */
+  .s7-bg__video {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* markaya oturt: hafif desatur + koyu */
-    filter: saturate(0.8) brightness(0.72);
+    /* Ham cekim parlak turkuaz. Markaya oturt ama SUYU OLDURME: orta desatur +
+       koyu ton. Cok sert desature edilirse gri duman gibi okunuyor, tatil hissi
+       kayboluyor; bu ayar dalgayi su olarak birakir, ustteki koyu marka overlay'i
+       ve kirmizi radial ortam isigi baskin kalir. */
+    filter: saturate(0.78) brightness(0.62) contrast(1.02);
   }
   .s7-bg__overlay {
     position: absolute;
@@ -139,7 +188,7 @@ const appts = [
       linear-gradient(
         180deg in oklab,
         rgb(from var(--bg) r g b / 0.72),
-        rgb(from var(--bg) r g b / 0.5) 45%,
+        rgb(from var(--bg) r g b / 0.42) 45%,
         rgb(from var(--bg) r g b / 0.85)
       ),
       radial-gradient(

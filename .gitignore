@@ -23,3 +23,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# ham video kaynaklari (turevler public/media'da, ham repo'ya girmez)
+media-src/

@@ -150,7 +150,9 @@
 }
 .scene4-scroll {
   position: relative;
-  min-height: 360vh; /* 4 adım x scrub */
+  /* 4 adım x (panel + 1-3 alt-durum). En çok alt-durum burada → tek savuruş
+     bir adımın alt-durumlarını atlamasın diye adım başına scroll payı geniş. */
+  min-height: 460vh;
   view-timeline-name: --scene4;
   view-timeline-axis: block;
 }
@@ -162,7 +164,8 @@
 }
 .scene6-scroll {
   position: relative;
-  min-height: 260vh; /* count-up scroll'a yayılsın (pinli) */
+  /* count-up artık ilk yarıda bitiyor → sayılar okunaklı hızda aksın diye pay */
+  min-height: 300vh;
   view-timeline-name: --scene6;
   view-timeline-axis: block;
 }
@@ -178,7 +181,7 @@
     min-height: 200vh;
   }
   .scene4-scroll {
-    min-height: 220vh;
+    min-height: 280vh;
   }
   .scene5-scroll {
     min-height: 150vh;
@@ -471,15 +474,16 @@
     animation-timeline: --scene4;
     will-change: transform;
   }
-  /* Çizgi tam adım sınırında dolmuş olur → panel geçişiyle senkron */
+  /* Çizgi dwell'i bozmasın: dolum adımın SONUNDA başlar, tam adım sınırında
+     dolmuş olur → panel geçişiyle senkron, dwell boyunca hareket yok */
   .wz-bar[data-s='1'] i {
-    animation-range: contain 19.5% contain 26.5%;
+    animation-range: contain 22% contain 26.5%;
   }
   .wz-bar[data-s='2'] i {
-    animation-range: contain 44.5% contain 51.5%;
+    animation-range: contain 47% contain 51.5%;
   }
   .wz-bar[data-s='3'] i {
-    animation-range: contain 69.5% contain 76.5%;
+    animation-range: contain 72% contain 76.5%;
   }
 
   /* Adım içi "tık hissi" seçimler (opacity ile belirir, kalıcı) */
@@ -504,38 +508,49 @@
     animation-timeline: --scene4;
     will-change: opacity;
   }
-  /* Adım 1: iki hizmet kartı sırayla seçilir, sonra özet belirir */
+  /* ---- ADIM-İÇİ DESEN: alt-durumlar adımın İLK yarısında biter, kalan yarı
+     tamamlanmış durumda NET DURUR (dwell), geçiş en sonda ve dar.
+     Her adım 25% genişliğinde; şablon (adıma göreli):
+       [0-15%] panel oturur → [15-55%] alt-durumlar sırayla tamamlanır
+       → [55-85%] tam durumda dwell → [85-100%] dar-bant crossfade.
+     Son alt-durum (özet/onay) göründükten sonra adımın en az ~%25'i kadar
+     net kalır — "son saniye gelip gitme" sorunu böyle biter. ---- */
+
+  /* Adım 1 (0-25): iki hizmet kartı seçilir → özet belirir → %17'de tamam,
+     %17-23.5 net dwell (adımın %26'sı) */
   .wz-card[data-sel='a'] .wz-card__ring,
   .wz-card[data-sel='a'] .wz-card__check {
-    animation-range: contain 7% contain 12%;
+    animation-range: contain 4% contain 8%;
   }
   .wz-card[data-sel='b'] .wz-card__ring,
   .wz-card[data-sel='b'] .wz-card__check {
-    animation-range: contain 14% contain 19%;
+    animation-range: contain 9% contain 13%;
   }
   .wz-summary {
-    animation-range: contain 18.5% contain 22.5%; /* geçiş bandından önce oturur */
+    animation-range: contain 13.5% contain 17%;
   }
-  /* Adım 2: bir çalışan seçilir */
+  /* Adım 2 (25-50): çalışan seçilir → %35'te tamam, %35-48.5 dwell (%54) */
   .wz-emp[data-sel='emp'] .wz-emp__check {
-    animation-range: contain 33% contain 39%;
+    animation-range: contain 29% contain 35%;
   }
-  /* Adım 3: bir gün, sonra bir saat seçilir */
+  /* Adım 3 (50-75): gün → saat → %64'te tamam, %64-73.5 dwell (%38) */
   .wz-day[data-sel='day'] .wz-day__on {
-    animation-range: contain 55% contain 59%;
+    animation-range: contain 54% contain 58%;
   }
   .wz-slot[data-sel='time'] .wz-slot__on {
-    animation-range: contain 61% contain 66%;
+    animation-range: contain 59.5% contain 64%;
   }
-  /* Adım 4: onay butonu vurgusu (scale pop + ışık) + "randevu düştü" */
+  /* Adım 4 (75-100): onay vurgusu + "randevu düştü" → %90'da tamam,
+     %90-100 dwell (adımın %40'ı) → kapanış oturmuş halde görünür */
   @keyframes wz-cta-pop {
     0%,
-    86% {
+    79% {
       transform: scale(1);
     }
-    92% {
+    85% {
       transform: scale(1.035);
     }
+    89%,
     100% {
       transform: scale(1.02);
     }
@@ -551,11 +566,11 @@
     animation-name: wz-appear;
     animation-fill-mode: both;
     animation-timeline: --scene4;
-    animation-range: contain 86% contain 96%;
+    animation-range: contain 79% contain 85%;
     will-change: opacity;
   }
   .wz-done {
-    animation-range: contain 90% contain 98%;
+    animation-range: contain 85% contain 90%;
   }
 
   /* --- Sahne 5: çalışanlar -> çalışma saatleri (tek crossfade + süzülme) ---
@@ -646,21 +661,23 @@
     animation-timing-function: linear;
     animation-timeline: --scene6;
   }
+  /* Sayılar pin penceresinin İLK yarısında hedefe ulaşır; kalan yarı tam
+     değerde NET DURUR (dwell) → kullanıcı bitmiş tabloyu okuyabilir. */
   .m-gelir .metric__val {
     animation-name: cu-gelir;
-    animation-range: contain 26% contain 80%;
+    animation-range: contain 12% contain 46%;
   }
   .m-gider .metric__val {
     animation-name: cu-gider;
-    animation-range: contain 30% contain 82%;
+    animation-range: contain 15% contain 49%;
   }
   .m-kasa .metric__val {
     animation-name: cu-kasa;
-    animation-range: contain 34% contain 84%;
+    animation-range: contain 18% contain 52%;
   }
   .m-komis .metric__val {
     animation-name: cu-komis;
-    animation-range: contain 30% contain 82%;
+    animation-range: contain 15% contain 49%;
   }
 
   /* --- Sahne 7: tatil arka planı crossfade + bildirim süzülür --- */
@@ -679,21 +696,22 @@
     animation-timeline: --scene7;
     animation-range: cover 2% cover 34%;
   }
-  /* Bildirim üstten süzülür (translateY + opacity), kısa settle, sonra dwell */
+  /* Bildirim üstten süzülür (translateY + opacity), kısa settle, sonra UZUN dwell:
+     %52'de tam oturur, pin penceresinin kalan ~yarısı boyunca net durur. */
   @keyframes s7-notif-in {
     0%,
-    38% {
+    20% {
       opacity: 0;
       transform: translateY(-120%);
     }
-    54% {
+    40% {
       opacity: 1;
       transform: translateY(0);
     }
-    60% {
+    46% {
       transform: translateY(-3px);
     }
-    66%,
+    52%,
     100% {
       opacity: 1;
       transform: translateY(0);

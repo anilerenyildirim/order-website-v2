@@ -43,6 +43,12 @@ html:not(.lenis) {
 main > section {
   scroll-snap-align: start;
 }
+/* SON bölüm (Sahne 8) viewport'tan uzun: başına snap'lenince form butonu ve
+   footer alt kenardan kırpılıyordu. Sona hizala → tek hamlede sayfa sonuna,
+   "Demo talep et" + footer tam görünür halde oturur. */
+main > section:last-child {
+  scroll-snap-align: end;
+}
 
 /* ---- Staggered hero reveal (yükleme anında, compositor-only) ---- */
 @keyframes reveal-up {
