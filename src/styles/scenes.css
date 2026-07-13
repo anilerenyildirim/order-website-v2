@@ -195,6 +195,34 @@
    Scroll-driven mekanik — yalnız native scroll-timeline destekleniyorsa
    ============================================================= */
 @supports (animation-timeline: view()) {
+  /* ---- EKSEN: sahne koreografisi PIN PENCERESİNDE akar ----
+     `contain 0%..100%` = özne (tall bölüm) scrollport'u tam kapladığı aralık →
+     .scene-pin'in sticky pinli olduğu pencerenin BİREBİR aynısı (Hero/--stage
+     zaten bu eksende). Varsayılan `cover` ekseni bölümün ekrana girip çıkma
+     yolculuğunu da sayar; koreografinin ~%44'ü yüzey daha pinlenmemişken akıp
+     gider ve sahne başına oturunca adım-1 çoktan bitmiş olur. Ambient/mood
+     animasyonları (accent-gold, tatil bg) bilerek `cover`'da kalır: sahne
+     yaklaşırken ışığın/zeminin dönmesi istenir. */
+  .ls-list,
+  .sector,
+  .wz-panel,
+  .wz-step .wz-dot__on,
+  .wz-bar i,
+  .wz-card__ring,
+  .wz-card__check,
+  .wz-emp__check,
+  .wz-day__on,
+  .wz-slot__on,
+  .wz-summary,
+  .wz-done,
+  .wz-cta,
+  .wz-cta__glow,
+  .s5-screen,
+  .metric__val,
+  .s7-notif {
+    animation-range: contain 0% contain 100%;
+  }
+
   /* --- Sahne 2: yüzey sabit çapa, İÇİNDEKİ liste yukarı kayar ---
      100cqh = kırpan pencere (.ls-viewport, container-type:size) yüksekliği,
      100% = listenin kendi yüksekliği → son durak listenin altını pencere
@@ -219,51 +247,53 @@
   }
 
   /* --- Sahne 3: 4 sektör crossfade (yalnız opacity) ---
-     Katmanlar zaman ekseninde offset'li plato + geçişle sıralanır. */
+     GENİŞ PLATO + DAR BANT: adım sınırları %25/%50/%75, crossfade sınırın ±%1.5'i
+     (3% bant ≈ bir adımın %12'si). Kullanıcı adımların ~%88'inde "oturmuş/net"
+     bir sektör görür; yarı-yarıya asılı kaldığı belirsiz bölge minimum. */
   @keyframes sec-1 {
     0%,
-    20% {
+    23.5% {
       opacity: 1;
     }
-    27%,
+    26.5%,
     100% {
       opacity: 0;
     }
   }
   @keyframes sec-2 {
     0%,
-    18% {
+    23.5% {
       opacity: 0;
     }
-    25%,
-    45% {
+    26.5%,
+    48.5% {
       opacity: 1;
     }
-    52%,
+    51.5%,
     100% {
       opacity: 0;
     }
   }
   @keyframes sec-3 {
     0%,
-    43% {
+    48.5% {
       opacity: 0;
     }
-    50%,
-    70% {
+    51.5%,
+    73.5% {
       opacity: 1;
     }
-    77%,
+    76.5%,
     100% {
       opacity: 0;
     }
   }
   @keyframes sec-4 {
     0%,
-    68% {
+    73.5% {
       opacity: 0;
     }
-    75%,
+    76.5%,
     100% {
       opacity: 1;
     }
@@ -291,17 +321,18 @@
      Tek yüzey pinli; ilerleme göstergesi KALICI (dolar), 4 panel crossfade +
      hafif yukarı süzülme (Sahne 3 deseni). Adım aralıkları --scene4'e map'li,
      son ~%10 onay vurgusunda dwell. Yalnız opacity/transform.
-     Zaman ekseni (cover, Sahne 2/3 ile aynı): ~%0-25 Adım1, %25-50 Adım2,
-     %50-72 Adım3, %72-100 Adım4. */
+     Zaman ekseni (contain = pin penceresi, Sahne 3 ile AYNI sınırlar): %0-25 Adım1, %25-50 Adım2,
+     %50-75 Adım3, %75-100 Adım4. Her adım GENİŞ PLATO'da net durur; crossfade
+     yalnız sınırın ±%1.5'inde (dar bant) → arada-kalma hissi minimum. */
 
   /* Panel crossfade + süzülme */
   @keyframes wz-p1 {
     0%,
-    20% {
+    23.5% {
       opacity: 1;
       transform: translateY(0);
     }
-    27%,
+    26.5%,
     100% {
       opacity: 0;
       transform: translateY(-12px);
@@ -309,16 +340,16 @@
   }
   @keyframes wz-p2 {
     0%,
-    20% {
+    23.5% {
       opacity: 0;
       transform: translateY(12px);
     }
-    28%,
-    45% {
+    26.5%,
+    48.5% {
       opacity: 1;
       transform: translateY(0);
     }
-    52%,
+    51.5%,
     100% {
       opacity: 0;
       transform: translateY(-12px);
@@ -326,16 +357,16 @@
   }
   @keyframes wz-p3 {
     0%,
-    45% {
+    48.5% {
       opacity: 0;
       transform: translateY(12px);
     }
-    52%,
-    68% {
+    51.5%,
+    73.5% {
       opacity: 1;
       transform: translateY(0);
     }
-    75%,
+    76.5%,
     100% {
       opacity: 0;
       transform: translateY(-12px);
@@ -343,11 +374,11 @@
   }
   @keyframes wz-p4 {
     0%,
-    68% {
+    73.5% {
       opacity: 0;
       transform: translateY(12px);
     }
-    75%,
+    76.5%,
     100% {
       opacity: 1;
       transform: translateY(0);
@@ -379,7 +410,7 @@
     24% {
       opacity: 0;
     }
-    30%,
+    27%,
     100% {
       opacity: 1;
     }
@@ -389,14 +420,14 @@
     49% {
       opacity: 0;
     }
-    55%,
+    52%,
     100% {
       opacity: 1;
     }
   }
   @keyframes wz-dot-4 {
     0%,
-    71% {
+    74% {
       opacity: 0;
     }
     77%,
@@ -440,14 +471,15 @@
     animation-timeline: --scene4;
     will-change: transform;
   }
+  /* Çizgi tam adım sınırında dolmuş olur → panel geçişiyle senkron */
   .wz-bar[data-s='1'] i {
-    animation-range: cover 20% cover 28%;
+    animation-range: contain 19.5% contain 26.5%;
   }
   .wz-bar[data-s='2'] i {
-    animation-range: cover 45% cover 52%;
+    animation-range: contain 44.5% contain 51.5%;
   }
   .wz-bar[data-s='3'] i {
-    animation-range: cover 68% cover 75%;
+    animation-range: contain 69.5% contain 76.5%;
   }
 
   /* Adım içi "tık hissi" seçimler (opacity ile belirir, kalıcı) */
@@ -475,25 +507,25 @@
   /* Adım 1: iki hizmet kartı sırayla seçilir, sonra özet belirir */
   .wz-card[data-sel='a'] .wz-card__ring,
   .wz-card[data-sel='a'] .wz-card__check {
-    animation-range: cover 7% cover 12%;
+    animation-range: contain 7% contain 12%;
   }
   .wz-card[data-sel='b'] .wz-card__ring,
   .wz-card[data-sel='b'] .wz-card__check {
-    animation-range: cover 14% cover 19%;
+    animation-range: contain 14% contain 19%;
   }
   .wz-summary {
-    animation-range: cover 19% cover 24%;
+    animation-range: contain 18.5% contain 22.5%; /* geçiş bandından önce oturur */
   }
   /* Adım 2: bir çalışan seçilir */
   .wz-emp[data-sel='emp'] .wz-emp__check {
-    animation-range: cover 33% cover 39%;
+    animation-range: contain 33% contain 39%;
   }
   /* Adım 3: bir gün, sonra bir saat seçilir */
   .wz-day[data-sel='day'] .wz-day__on {
-    animation-range: cover 55% cover 59%;
+    animation-range: contain 55% contain 59%;
   }
   .wz-slot[data-sel='time'] .wz-slot__on {
-    animation-range: cover 61% cover 66%;
+    animation-range: contain 61% contain 66%;
   }
   /* Adım 4: onay butonu vurgusu (scale pop + ışık) + "randevu düştü" */
   @keyframes wz-cta-pop {
@@ -519,18 +551,19 @@
     animation-name: wz-appear;
     animation-fill-mode: both;
     animation-timeline: --scene4;
-    animation-range: cover 86% cover 96%;
+    animation-range: contain 86% contain 96%;
     will-change: opacity;
   }
   .wz-done {
-    animation-range: cover 90% cover 98%;
+    animation-range: contain 90% contain 98%;
   }
 
   /* --- Sahne 5: çalışanlar -> çalışma saatleri (tek crossfade + süzülme) ---
-     İki ekran view()-timeline ile geçer; yüzey sabit çapa. */
+     İki ekran view()-timeline ile geçer; yüzey sabit çapa. Tek sınır %50'de,
+     bant %45-55 (dar) → her ekran zamanın ~%45'inde net durur. */
   @keyframes s5-a {
     0%,
-    42% {
+    45% {
       opacity: 1;
       transform: translateY(0);
     }
@@ -542,7 +575,7 @@
   }
   @keyframes s5-b {
     0%,
-    42% {
+    45% {
       opacity: 0;
       transform: translateY(12px);
     }
@@ -615,19 +648,19 @@
   }
   .m-gelir .metric__val {
     animation-name: cu-gelir;
-    animation-range: cover 26% cover 80%;
+    animation-range: contain 26% contain 80%;
   }
   .m-gider .metric__val {
     animation-name: cu-gider;
-    animation-range: cover 30% cover 82%;
+    animation-range: contain 30% contain 82%;
   }
   .m-kasa .metric__val {
     animation-name: cu-kasa;
-    animation-range: cover 34% cover 84%;
+    animation-range: contain 34% contain 84%;
   }
   .m-komis .metric__val {
     animation-name: cu-komis;
-    animation-range: cover 30% cover 82%;
+    animation-range: contain 30% contain 82%;
   }
 
   /* --- Sahne 7: tatil arka planı crossfade + bildirim süzülür --- */
@@ -818,11 +851,13 @@
     height: auto;
   }
   .scene7-scroll .s7-bg {
+    opacity: 1;
+  }
+  /* pin yok → görsel bölümün tamamını kaplar */
+  .scene7-scroll .s7-bg__pin {
     position: absolute;
     inset: 0;
     height: auto;
-    margin-bottom: 0;
-    opacity: 1;
   }
   .scene7-scroll .s7-notif {
     position: relative;
@@ -952,12 +987,13 @@
     height: auto;
   }
   .scene7-scroll .s7-bg {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .scene7-scroll .s7-bg__pin {
     position: absolute;
     inset: 0;
     height: auto;
-    margin-bottom: 0;
-    opacity: 1 !important;
-    animation: none !important;
   }
   .scene7-scroll .s7-notif {
     position: relative !important;

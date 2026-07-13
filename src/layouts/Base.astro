@@ -13,6 +13,8 @@ import '../styles/scenes.css';
 // Lenis CSS (html.lenis sınıfları için).
 import 'lenis/dist/lenis.css';
 
+import ScrollCue from '../components/ScrollCue.astro';
+
 interface Props {
   title?: string;
   description?: string;
@@ -40,6 +42,8 @@ const {
     </div>
     <!-- Dither/film-grain: banding kırıcı, full-bleed sabit, animasyonsuz -->
     <div class="grain" aria-hidden="true"></div>
+    <!-- Aşağı-kaydır belirteci (idle'da belirir, sayfa sonunda gizli) -->
+    <ScrollCue />
     <script>
       import '../scripts/lenis.ts';
     </script>

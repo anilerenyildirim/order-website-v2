@@ -1,0 +1,99 @@
+---
+// Asagi-kaydir belirteci: ekran alt-ortasinda sabit, yumusak salinan ok.
+// Gorunurluk: en tepede acik; scroll edilince kaybolur; 6sn hareketsizlikten
+// sonra geri belirir; sayfa sonunda (gidilecek yer yok) gizli kalir.
+// Salinim SAF CSS (compositor). JS yalnizca gorunurluk (idle timer) icin —
+// scroll-driven animasyon motoruna karismaz.
+---
+
+<div class="cue" id="scrollCue" aria-hidden="true">
+  <svg
+    class="cue__arrow"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 4v15" />
+    <path d="M5.5 12.5 12 19l6.5-6.5" />
+  </svg>
+</div>
+
+<script>
+  const cue = document.getElementById('scrollCue');
+  if (cue) {
+    const IDLE_MS = 6000;
+    const END_PAD = 120; // sayfa sonuna bu kadar yaklasinca "son" sayilir
+    let timer: number | undefined;
+
+    const doc = document.documentElement;
+    const atEnd = () =>
+      window.scrollY + window.innerHeight >= doc.scrollHeight - END_PAD;
+    const noRoom = () => doc.scrollHeight <= window.innerHeight + END_PAD;
+
+    const show = () => {
+      if (!atEnd() && !noRoom()) cue.classList.remove('is-off');
+    };
+    const hide = () => cue.classList.add('is-off');
+
+    const onScroll = () => {
+      hide();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(show, IDLE_MS);
+    };
+
+    // Ilk durum: tepede acik, ama scroll edilecek yer yoksa (fallback/kisa sayfa) gizli.
+    if (noRoom() || atEnd()) hide();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>
+
+<style>
+  .cue {
+    position: fixed;
+    inset-inline: 0;
+    bottom: clamp(1rem, 3vh, 1.9rem);
+    margin-inline: auto;
+    width: 2.2rem;
+    height: 2.2rem;
+    display: grid;
+    place-items: center;
+    /* grain z-index: 2 → gosterge onun da ustunde */
+    z-index: 3;
+    pointer-events: none;
+    /* Ortam isigina uyar: accent + kirik-beyaz karisimi, dusuk opaklik */
+    color: color-mix(in srgb, var(--accent) 45%, var(--text-strong));
+    opacity: 0.62;
+    transition: opacity 0.5s var(--ease-soft);
+  }
+  .cue.is-off {
+    opacity: 0;
+  }
+  .cue__arrow {
+    width: 1.4rem;
+    height: 1.4rem;
+    animation: cue-bob 2.6s var(--ease-soft) infinite;
+    will-change: transform;
+  }
+
+  /* Yumusak yukari-asagi salinim (yalniz transform → compositor) */
+  @keyframes cue-bob {
+    0%,
+    100% {
+      transform: translateY(-3px);
+    }
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  /* reduced-motion: salinim durur, ok statik; idle'da yine belirir */
+  @media (prefers-reduced-motion: reduce) {
+    .cue__arrow {
+      animation: none;
+      transform: none;
+    }
+  }
+</style>

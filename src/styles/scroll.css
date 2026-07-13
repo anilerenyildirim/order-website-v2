@@ -27,6 +27,23 @@
   align-items: center;
 }
 
+/* ---- Sahneler-arası tek-hamle geçiş (proximity snap) ----
+   Snap noktası YALNIZ sahne BAŞLARINDA (bölüm başına scroll-snap-align: start).
+   Pinli bölümlerin İÇİ snap noktası içermez → scrub aralığında kullanıcı
+   istediği yerde durabilir; snap yalnız sınırlarda nazikçe çeker.
+   proximity (mandatory DEĞİL) → premium his korunur, pinli-scrub kırılmaz.
+
+   Lenis, native scroll'u JS ile sürdüğü için CSS scroll-snap ile kavga eder
+   (her karede programatik scroll → tarayıcı anında snap'ler → zıplama). Bu yüzden
+   CSS snap yalnız Lenis YOKKEN çalışır (dokunmatik, reduced-motion, JS kapalı);
+   Lenis varken (html.lenis) aynı işi Lenis'in kendi Snap'i yapar → scripts/lenis.ts */
+html:not(.lenis) {
+  scroll-snap-type: y proximity;
+}
+main > section {
+  scroll-snap-align: start;
+}
+
 /* ---- Staggered hero reveal (yükleme anında, compositor-only) ---- */
 @keyframes reveal-up {
   from {

@@ -15,20 +15,23 @@ const appts = [
 ---
 
 <section class="scene7-scroll">
-  <!-- Tatil arka plani: sticky, crossfade ile girer (flow yuksekligi tuketmez) -->
+  <!-- Tatil arka plani: bolume capali katman (flow yuksekligi tuketmez), icinde
+       sticky pin. Katman bolumun disina TASMAZ → Sahne 8'i ortmez. -->
   <div class="s7-bg" aria-hidden="true">
-    <img
-      class="s7-bg__img"
-      src="/media/holiday-1600.avif"
-      srcset="/media/holiday-960.avif 960w, /media/holiday-1600.avif 1600w"
-      sizes="100vw"
-      alt=""
-      width="1600"
-      height="1000"
-      loading="lazy"
-      decoding="async"
-    />
-    <div class="s7-bg__overlay"></div>
+    <div class="s7-bg__pin">
+      <img
+        class="s7-bg__img"
+        src="/media/holiday-1600.avif"
+        srcset="/media/holiday-960.avif 960w, /media/holiday-1600.avif 1600w"
+        sizes="100vw"
+        alt=""
+        width="1600"
+        height="1000"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="s7-bg__overlay"></div>
+    </div>
   </div>
 
   <div class="scene-pin">
@@ -103,16 +106,23 @@ const appts = [
     isolation: isolate; /* s7-bg z-index'i sahneye kapali kalsin */
   }
 
-  /* --- Tatil arka plani --- */
+  /* --- Tatil arka plani ---
+     Katman = bolume capali absolute kutu: flow yuksekligi tuketmez ve sinirlarinin
+     DISINA cikamaz. (Onceki desen sticky + margin-bottom:-100dvh idi; sifir-yukseklikli
+     margin kutusu sticky kenetini bolum sonundan 100dvh sarkitiyor, karartma overlay'i
+     Sahne 8'in ustune biniyordu.) Pin, ictek sticky ile. */
   .s7-bg {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-    margin-bottom: -100dvh; /* flow yuksekligi tuketme → scene-pin ustune biner */
+    position: absolute;
+    inset: 0;
     z-index: 0;
     opacity: 0; /* --scene7 ile crossfade (scenes.css) */
     overflow: clip;
     will-change: opacity;
+  }
+  .s7-bg__pin {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
   }
   .s7-bg__img {
     width: 100%;

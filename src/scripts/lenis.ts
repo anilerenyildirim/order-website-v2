@@ -1,10 +1,16 @@
 import Lenis from 'lenis';
+import Snap from 'lenis/snap';
 
 /**
  * Lenis — SADECE masaüstü wheel için smooth scroll.
  * - Mobilde touch'a BAĞLANMAZ (native momentum kalsın, yoksa laggy).
  * - prefers-reduced-motion → tamamen kapalı.
  * - Native scroll'u sardığı için sticky + CSS scroll-timeline çalışır.
+ *
+ * Snap (sahneler-arası tek-hamle geçiş): Lenis her karede scroll'u JS ile
+ * sürdüğünden CSS scroll-snap ile kavga eder → snap'i Lenis'in kendi motoru
+ * yapar. Lenis yokken (dokunmatik / reduced-motion / JS kapalı) aynı işi CSS
+ * proximity snap üstlenir (scroll.css, html:not(.lenis)).
  */
 const prefersReduced = window.matchMedia(
   '(prefers-reduced-motion: reduce)',
@@ -19,6 +25,22 @@ if (!prefersReduced && !isTouch) {
     syncTouch: false,
     touchMultiplier: 0,
   });
+
+  // Snap noktaları = sahne BAŞLARI (bölüm üstü). Pin içinde nokta YOK → scrub
+  // aralığında kullanıcı serbest; çekim yalnız sahne sınırında hissedilir.
+  // proximity + ~%40 viewport eşiği: sahne sınırının yakınında durursan nazikçe
+  // çeker (tek hamlede sonraki sahne başına oturur); sınırdan uzakta —yani pinli
+  // scrub'ın ortasında— hiç dokunmaz. mandatory DEĞİL.
+  const snap = new Snap(lenis, {
+    type: 'proximity',
+    distanceThreshold: '40%',
+    duration: 0.9,
+    debounce: 280,
+  });
+  snap.addElements(
+    Array.from(document.querySelectorAll<HTMLElement>('main > section')),
+    { align: ['start'] },
+  );
 
   let rafId = 0;
   function raf(time: number) {
