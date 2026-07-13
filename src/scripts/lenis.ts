@@ -43,14 +43,13 @@ if (!prefersReduced && !isTouch) {
     duration: 0.9,
     debounce: 280,
   });
+  // Sahne 8 snap noktası listesine GİRMEZ: uzun, okunan ve etkileşimli (demo
+  // formu) bir sahne; snap hedefi olunca kullanıcı içinde dururken sayfa
+  // kendiliğinden aşağı çekiyordu. Snap yalnız pinli sinematik sahneler (1-7).
   const sections = Array.from(
-    document.querySelectorAll<HTMLElement>('main > section'),
+    document.querySelectorAll<HTMLElement>('main > section:not(.scene8)'),
   );
-  // Son bölüm (Sahne 8) viewport'tan uzun → başına snap'lenince "Demo talep et"
-  // ve footer alt kenardan kırpılıyor. Onu SONA hizala: snap sayfa sonuna oturur.
-  snap.addElements(sections.slice(0, -1), { align: ['start'] });
-  const last = sections.at(-1);
-  if (last) snap.addElement(last, { align: ['end'] });
+  snap.addElements(sections, { align: ['start'] });
 
   let rafId = 0;
   function raf(time: number) {

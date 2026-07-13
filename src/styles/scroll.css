@@ -40,14 +40,14 @@
 html:not(.lenis) {
   scroll-snap-type: y proximity;
 }
-main > section {
+/* Sahne 8 snap'ten MUAF. İlke: snap yalnız PİNLİ SİNEMATİK sahneler (1-7) için;
+   Sahne 8 uzun, okunan ve etkileşimli (demo formu) bir sahne — snap hedefi olursa
+   kullanıcı ortasında dururken/form doldururken sayfa kendiliğinden aşağı çekiyor.
+   Serbest scroll; sayfa zaten footer'la doğal olarak bitiyor.
+   NOT: konum seçici (:last-child) KULLANMA — Astro bileşen <script>'lerini main
+   içinde bırakıyor, main'in son eleman çocuğu bir <script>; seçici eşleşmiyor. */
+main > section:not(.scene8) {
   scroll-snap-align: start;
-}
-/* SON bölüm (Sahne 8) viewport'tan uzun: başına snap'lenince form butonu ve
-   footer alt kenardan kırpılıyordu. Sona hizala → tek hamlede sayfa sonuna,
-   "Demo talep et" + footer tam görünür halde oturur. */
-main > section:last-child {
-  scroll-snap-align: end;
 }
 
 /* ---- Staggered hero reveal (yükleme anında, compositor-only) ---- */
