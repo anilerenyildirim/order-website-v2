@@ -1,0 +1,481 @@
+---
+// Sahne 8 — "Order. Duzen sizin icin." KAPANIS + gercek demo formu. Normal akis
+// (pin yok). Yuzeyde IDLE ekran dongusu: 4 temsili mini-ekran (WhatsApp /
+// Randevular / Wizard / Ciro) sonsuz-hafif crossfade eder (CSS keyframe loop,
+// transform/opacity). Form dogrulamasi client-side + basari durumu. Ortam KIRMIZI.
+// PLACEHOLDER: form endpoint sonra baglanacak.
+import ScreenSurface from './ScreenSurface.astro';
+
+const sektorler = [
+  'Berber',
+  'Kuaför',
+  'Spa & Güzellik',
+  'Dövme Stüdyosu',
+  'Oto Yıkama',
+  'Spor Salonu',
+  'Diş Kliniği',
+  'Veteriner',
+  'Diğer',
+];
+---
+
+<section class="scene8" id="demo">
+  <div class="scene-grid scene8__grid">
+    <!-- Form (masaustu sol) -->
+    <div class="scene-grid__text s8-formcol">
+      <p class="scene-eyebrow">
+        <span class="scene-eyebrow__tick"></span>SAHNE 08 · BAŞLAYIN
+      </p>
+      <h2 class="scene-title">
+        Order. <span class="scene-accent">Düzen sizin için.</span>
+      </h2>
+      <p class="scene-sub">Demoyu görün, işletmenizi ORDER'a taşıyın.</p>
+
+      <!-- GERCEK demo formu. PLACEHOLDER: action/endpoint backend sonra baglanacak. -->
+      <form class="s8-form" id="demoForm" novalidate>
+        <div class="s8-form__fields" id="demoFields">
+          <div class="s8-field">
+            <label for="f-biz">İşletme adı</label>
+            <input id="f-biz" name="biz" type="text" required autocomplete="organization" placeholder="Kadir Berber" />
+          </div>
+          <div class="s8-field">
+            <label for="f-ad">Ad Soyad</label>
+            <input id="f-ad" name="ad" type="text" required autocomplete="name" placeholder="Ahmet Yılmaz" />
+          </div>
+          <div class="s8-field">
+            <label for="f-tel">Telefon</label>
+            <div class="s8-tel">
+              <span class="s8-tel__cc" aria-hidden="true">+90</span>
+              <input
+                id="f-tel"
+                name="tel"
+                type="tel"
+                inputmode="numeric"
+                required
+                pattern="5[0-9]{9}"
+                maxlength="10"
+                autocomplete="tel-national"
+                placeholder="5XX XXX XX XX"
+                aria-describedby="tel-hint"
+              />
+            </div>
+            <span id="tel-hint" class="s8-hint">Başında 0 olmadan 10 hane (5 ile başlar).</span>
+          </div>
+          <div class="s8-field">
+            <label for="f-sektor">Sektör</label>
+            <select id="f-sektor" name="sektor" required>
+              <option value="" disabled selected>Seçin…</option>
+              {sektorler.map((s) => <option value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div class="s8-field">
+            <label for="f-msg">Mesaj <span class="s8-opt">(opsiyonel)</span></label>
+            <textarea id="f-msg" name="mesaj" rows="2" placeholder="Kısaca ihtiyacınız…"></textarea>
+          </div>
+          <button class="s8-submit" type="submit">Demo talep et</button>
+        </div>
+
+        <!-- Basari durumu (JS ile acilir; JS yoksa native submit calisir) -->
+        <p class="s8-success" id="demoSuccess" role="status" hidden>
+          <span class="s8-success__tick" aria-hidden="true"></span>
+          Talebiniz alındı. En kısa sürede size ulaşacağız.
+        </p>
+      </form>
+    </div>
+
+    <!-- Yuzey (masaustu sag): IDLE ekran dongusu -->
+    <div class="scene-grid__surface">
+      <ScreenSurface>
+        <!-- 1) WhatsApp -->
+        <div class="screen idle-screen idle-wa">
+          <div class="idle-hd">
+            <span class="idle-av">K</span>
+            <span class="idle-hd__t">Kadir Berber</span>
+          </div>
+          <div class="idle-wa__b">
+            <span class="idle-bub idle-bub--in">Randevu almak için: cabukrandevu.com/kadir-berber</span>
+            <span class="idle-bub idle-bub--out">✅ Onay</span>
+            <span class="idle-bub idle-bub--in">✅ Randevunuz Onaylandı!</span>
+          </div>
+        </div>
+
+        <!-- 2) Randevular -->
+        <div class="screen idle-screen idle-appt">
+          <div class="idle-hd"><span class="idle-hd__t">Randevular · Bugün</span></div>
+          <div class="idle-rows">
+            <span class="idle-row"><b>09:30</b> Mehmet A. · Saç kesimi</span>
+            <span class="idle-row"><b>11:00</b> Zeynep T. · Renklendirme</span>
+            <span class="idle-row"><b>14:00</b> Ayşe K. · Saç + sakal</span>
+            <span class="idle-row"><b>16:30</b> Burak D. · Sakal</span>
+          </div>
+        </div>
+
+        <!-- 3) Wizard -->
+        <div class="screen idle-screen idle-wiz">
+          <div class="idle-hd"><span class="idle-hd__t">Randevu oluştur · 3/4</span></div>
+          <div class="idle-wiz__b">
+            <span class="idle-chip idle-chip--on">14:00</span>
+            <span class="idle-chip">15:30</span>
+            <span class="idle-chip">17:00</span>
+            <span class="idle-wiz__cta">Randevuyu Onayla</span>
+          </div>
+        </div>
+
+        <!-- 4) Ciro -->
+        <div class="screen idle-screen idle-cash">
+          <div class="idle-hd"><span class="idle-hd__t">Muhasebe · Bu ay</span></div>
+          <div class="idle-metrics">
+            <span class="idle-m"><em>Gelir</em><b>48.500 ₺</b></span>
+            <span class="idle-m"><em>Kasa</em><b>36.200 ₺</b></span>
+          </div>
+        </div>
+      </ScreenSurface>
+    </div>
+  </div>
+
+  <footer class="s8-footer">
+    <span class="s8-foot__brand">ORDER</span>
+    <span class="s8-foot__c">© 2026 ORDER · Müşteri Takip Sistemi</span>
+    <nav class="s8-foot__nav">
+      <a href="#demo">Demo</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">İletişim</a>
+    </nav>
+  </footer>
+</section>
+
+<script>
+  // PLACEHOLDER: gercek gonderim (fetch POST /api/demo-talep) sonra baglanacak.
+  // Simdilik: client-side dogrulama + "talebiniz alindi" basari durumu.
+  const form = document.getElementById('demoForm') as HTMLFormElement | null;
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const fields = document.getElementById('demoFields');
+      const ok = document.getElementById('demoSuccess');
+      if (fields) fields.hidden = true;
+      if (ok) ok.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .scene8 {
+    width: min(1180px, 100% - 2.5rem);
+    margin-inline: auto;
+    padding-block: clamp(4rem, 12vh, 8rem) clamp(2rem, 6vh, 4rem);
+  }
+  .scene8__grid {
+    align-items: center;
+  }
+
+  /* --- Form --- */
+  .s8-form {
+    margin-top: 1.6rem;
+    max-width: 30rem;
+  }
+  .s8-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .s8-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .s8-field label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .s8-opt {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .s8-field input,
+  .s8-field select,
+  .s8-field textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+    color: var(--text-strong);
+    font: inherit;
+    font-size: 0.92rem;
+    transition:
+      border-color 0.18s var(--ease-soft),
+      box-shadow 0.18s var(--ease-soft);
+  }
+  .s8-field textarea {
+    resize: vertical;
+    min-height: 3rem;
+  }
+  .s8-field input::placeholder,
+  .s8-field textarea::placeholder {
+    color: color-mix(in srgb, var(--muted) 80%, transparent);
+  }
+  .s8-field :is(input, select, textarea):focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(from var(--accent) r g b / 0.25);
+  }
+  /* validasyon: dokunulmus + gecersiz alan kirmizi kenar */
+  .s8-field :is(input, select):user-invalid {
+    border-color: var(--accent);
+  }
+  .s8-tel {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+  .s8-tel__cc {
+    display: grid;
+    place-items: center;
+    padding-inline: 0.7rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+    color: var(--muted);
+    font-size: 0.92rem;
+    flex: 0 0 auto;
+  }
+  .s8-hint {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .s8-submit {
+    margin-top: 0.3rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.18s var(--ease-soft),
+      transform 0.15s var(--ease-soft);
+  }
+  .s8-submit:hover {
+    background: var(--accent-press);
+  }
+  .s8-submit:active {
+    transform: translateY(1px);
+  }
+  .s8-submit:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(from var(--accent) r g b / 0.35);
+  }
+
+  .s8-success {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    color: var(--text-strong);
+    font-size: 0.92rem;
+  }
+  .s8-success__tick {
+    position: relative;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 auto;
+  }
+  .s8-success__tick::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-contrast);
+    clip-path: polygon(41% 66%, 20% 47%, 13% 55%, 41% 80%, 82% 32%, 74% 26%);
+  }
+
+  /* --- Footer --- */
+  .s8-footer {
+    margin-top: clamp(3rem, 8vh, 5rem);
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--edge);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.4rem;
+  }
+  .s8-foot__brand {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-strong);
+  }
+  .s8-foot__c {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-right: auto;
+  }
+  .s8-foot__nav {
+    display: flex;
+    gap: 1.1rem;
+  }
+  .s8-foot__nav a {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .s8-foot__nav a:hover {
+    color: var(--text);
+  }
+
+  /* --- IDLE ekran dongusu (mini temsili ekranlar) --- */
+  .idle-screen {
+    background: var(--surface);
+    padding: 0.9rem;
+    gap: 0.7rem;
+    opacity: 0; /* dongu ile crossfade (scenes.css) */
+  }
+  .idle-hd {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .idle-av {
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+    color: var(--text-strong);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .idle-hd__t {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+
+  .idle-wa__b {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .idle-bub {
+    max-width: 85%;
+    padding: 0.55rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+  .idle-bub--in {
+    align-self: flex-start;
+    background: var(--surface-2);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+  .idle-bub--out {
+    align-self: flex-end;
+    background: color-mix(in srgb, var(--ctx-green) 40%, var(--surface-2));
+    border-top-right-radius: 4px;
+    color: var(--text-strong);
+  }
+
+  .idle-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .idle-row {
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    border: 1px solid var(--hairline);
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+  .idle-row b {
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+    margin-right: 0.4rem;
+  }
+
+  .idle-wiz__b {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .idle-chip {
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .idle-chip--on {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .idle-wiz__cta {
+    flex: 1 1 100%;
+    margin-top: 0.3rem;
+    text-align: center;
+    padding: 0.6rem;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .idle-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .idle-m {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--hairline));
+  }
+  .idle-m em {
+    font-style: normal;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .idle-m b {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Masaustu: form solda / yuzey sagda */
+  @media (min-width: 900px) {
+    .s8-formcol {
+      order: 1;
+    }
+    .scene8__grid .scene-grid__surface {
+      order: 2;
+      justify-content: flex-end;
+    }
+  }
+</style>

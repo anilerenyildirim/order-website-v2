@@ -6,6 +6,27 @@
    Yalnız transform/opacity. overflow: clip (hidden değil) → sticky sağlığı.
    ============================================================= */
 
+/* ---- Sahne 6 count-up altyapisi (JS yok) ----
+   Her metrik bin ayraciyla ikiye bolunur: k = bin hanesi, r = son 3 hane.
+   @property <integer>'lar scroll'a bagli interpole eder (scenes.css @supports),
+   counter() ile ekrana yazilir. initial-value = HEDEF → animasyon yoksa
+   (reduced-motion / destek yok) son deger sabit gorunur. */
+@property --k-gelir { syntax: '<integer>'; inherits: false; initial-value: 48; }
+@property --r-gelir { syntax: '<integer>'; inherits: false; initial-value: 500; }
+@property --k-gider { syntax: '<integer>'; inherits: false; initial-value: 12; }
+@property --r-gider { syntax: '<integer>'; inherits: false; initial-value: 300; }
+@property --k-kasa { syntax: '<integer>'; inherits: false; initial-value: 36; }
+@property --r-kasa { syntax: '<integer>'; inherits: false; initial-value: 200; }
+@property --k-komis { syntax: '<integer>'; inherits: false; initial-value: 4; }
+@property --r-komis { syntax: '<integer>'; inherits: false; initial-value: 850; }
+
+/* son 3 haneyi sifir-dolgulu yazar: 500, 060, 003... */
+@counter-style pad3 {
+  system: numeric;
+  symbols: '0' '1' '2' '3' '4' '5' '6' '7' '8' '9';
+  pad: 3 '0';
+}
+
 /* ---- Ortak sahne iskeleti ---- */
 .scene-pin {
   position: sticky;
@@ -127,10 +148,46 @@
   view-timeline-name: --scene3;
   view-timeline-axis: block;
 }
+.scene4-scroll {
+  position: relative;
+  min-height: 360vh; /* 4 adım x scrub */
+  view-timeline-name: --scene4;
+  view-timeline-axis: block;
+}
+.scene5-scroll {
+  position: relative;
+  min-height: 170vh; /* kısa: tek crossfade geçişi (yüzey çapa) */
+  view-timeline-name: --scene5;
+  view-timeline-axis: block;
+}
+.scene6-scroll {
+  position: relative;
+  min-height: 260vh; /* count-up scroll'a yayılsın (pinli) */
+  view-timeline-name: --scene6;
+  view-timeline-axis: block;
+}
+.scene7-scroll {
+  position: relative;
+  min-height: 240vh; /* bg crossfade -> bildirim süzülür -> dwell (pinli) */
+  view-timeline-name: --scene7;
+  view-timeline-axis: block;
+}
 @media (max-width: 899px) {
   /* mobilde uzun pin "takıldı" hissi verir → kısa pin */
   .scene3-scroll {
     min-height: 200vh;
+  }
+  .scene4-scroll {
+    min-height: 220vh;
+  }
+  .scene5-scroll {
+    min-height: 150vh;
+  }
+  .scene6-scroll {
+    min-height: 180vh;
+  }
+  .scene7-scroll {
+    min-height: 170vh;
   }
 }
 
@@ -229,6 +286,430 @@
   .sector:nth-child(4) {
     animation-name: sec-4;
   }
+
+  /* --- Sahne 4: rezervasyon wizard (pinli-scrub, 4 adım sıralı) ---
+     Tek yüzey pinli; ilerleme göstergesi KALICI (dolar), 4 panel crossfade +
+     hafif yukarı süzülme (Sahne 3 deseni). Adım aralıkları --scene4'e map'li,
+     son ~%10 onay vurgusunda dwell. Yalnız opacity/transform.
+     Zaman ekseni (cover, Sahne 2/3 ile aynı): ~%0-25 Adım1, %25-50 Adım2,
+     %50-72 Adım3, %72-100 Adım4. */
+
+  /* Panel crossfade + süzülme */
+  @keyframes wz-p1 {
+    0%,
+    20% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    27%,
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes wz-p2 {
+    0%,
+    20% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    28%,
+    45% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    52%,
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes wz-p3 {
+    0%,
+    45% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    52%,
+    68% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    75%,
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes wz-p4 {
+    0%,
+    68% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    75%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .wz-panel {
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene4;
+    will-change: opacity, transform;
+  }
+  .wz-panel[data-p='1'] {
+    animation-name: wz-p1;
+  }
+  .wz-panel[data-p='2'] {
+    animation-name: wz-p2;
+  }
+  .wz-panel[data-p='3'] {
+    animation-name: wz-p3;
+  }
+  .wz-panel[data-p='4'] {
+    animation-name: wz-p4;
+  }
+
+  /* İlerleme göstergesi: dot accent-dolgusu (opacity) ADIM AKTİF olunca; kalıcı.
+     Bağlayıcı çizgi scaleX ile dolar. */
+  @keyframes wz-dot-2 {
+    0%,
+    24% {
+      opacity: 0;
+    }
+    30%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes wz-dot-3 {
+    0%,
+    49% {
+      opacity: 0;
+    }
+    55%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes wz-dot-4 {
+    0%,
+    71% {
+      opacity: 0;
+    }
+    77%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes wz-bar-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  /* Adım 1 dot'u baştan dolu (giriş adımı) */
+  .wz-step[data-s='1'] .wz-dot__on {
+    opacity: 1;
+  }
+  .wz-step[data-s='2'] .wz-dot__on,
+  .wz-step[data-s='3'] .wz-dot__on,
+  .wz-step[data-s='4'] .wz-dot__on {
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene4;
+    will-change: opacity;
+  }
+  .wz-step[data-s='2'] .wz-dot__on {
+    animation-name: wz-dot-2;
+  }
+  .wz-step[data-s='3'] .wz-dot__on {
+    animation-name: wz-dot-3;
+  }
+  .wz-step[data-s='4'] .wz-dot__on {
+    animation-name: wz-dot-4;
+  }
+  .wz-bar i {
+    animation-name: wz-bar-fill;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene4;
+    will-change: transform;
+  }
+  .wz-bar[data-s='1'] i {
+    animation-range: cover 20% cover 28%;
+  }
+  .wz-bar[data-s='2'] i {
+    animation-range: cover 45% cover 52%;
+  }
+  .wz-bar[data-s='3'] i {
+    animation-range: cover 68% cover 75%;
+  }
+
+  /* Adım içi "tık hissi" seçimler (opacity ile belirir, kalıcı) */
+  @keyframes wz-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .wz-card__ring,
+  .wz-card__check,
+  .wz-emp__check,
+  .wz-day__on,
+  .wz-slot__on,
+  .wz-summary,
+  .wz-done {
+    animation-name: wz-appear;
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-soft, ease);
+    animation-timeline: --scene4;
+    will-change: opacity;
+  }
+  /* Adım 1: iki hizmet kartı sırayla seçilir, sonra özet belirir */
+  .wz-card[data-sel='a'] .wz-card__ring,
+  .wz-card[data-sel='a'] .wz-card__check {
+    animation-range: cover 7% cover 12%;
+  }
+  .wz-card[data-sel='b'] .wz-card__ring,
+  .wz-card[data-sel='b'] .wz-card__check {
+    animation-range: cover 14% cover 19%;
+  }
+  .wz-summary {
+    animation-range: cover 19% cover 24%;
+  }
+  /* Adım 2: bir çalışan seçilir */
+  .wz-emp[data-sel='emp'] .wz-emp__check {
+    animation-range: cover 33% cover 39%;
+  }
+  /* Adım 3: bir gün, sonra bir saat seçilir */
+  .wz-day[data-sel='day'] .wz-day__on {
+    animation-range: cover 55% cover 59%;
+  }
+  .wz-slot[data-sel='time'] .wz-slot__on {
+    animation-range: cover 61% cover 66%;
+  }
+  /* Adım 4: onay butonu vurgusu (scale pop + ışık) + "randevu düştü" */
+  @keyframes wz-cta-pop {
+    0%,
+    86% {
+      transform: scale(1);
+    }
+    92% {
+      transform: scale(1.035);
+    }
+    100% {
+      transform: scale(1.02);
+    }
+  }
+  .wz-cta {
+    animation-name: wz-cta-pop;
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-soft, ease);
+    animation-timeline: --scene4;
+    will-change: transform;
+  }
+  .wz-cta__glow {
+    animation-name: wz-appear;
+    animation-fill-mode: both;
+    animation-timeline: --scene4;
+    animation-range: cover 86% cover 96%;
+    will-change: opacity;
+  }
+  .wz-done {
+    animation-range: cover 90% cover 98%;
+  }
+
+  /* --- Sahne 5: çalışanlar -> çalışma saatleri (tek crossfade + süzülme) ---
+     İki ekran view()-timeline ile geçer; yüzey sabit çapa. */
+  @keyframes s5-a {
+    0%,
+    42% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    55%,
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes s5-b {
+    0%,
+    42% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    55%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .s5-screen {
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene5;
+    will-change: opacity, transform;
+  }
+  .s5-screen:nth-child(1) {
+    animation-name: s5-a;
+  }
+  .s5-screen:nth-child(2) {
+    animation-name: s5-b;
+  }
+
+  /* --- Sahne 6: count-up (scroll'a bağlı, JS yok) ---
+     k+r ikilisi TEK @keyframes'ten aynı ilerlemeyle sürülür (senkron). Aralıklar
+     altın-tutma penceresi (%26-84) içinde hafif stagger; son ~%15 dwell. */
+  @keyframes cu-gelir {
+    from {
+      --k-gelir: 0;
+      --r-gelir: 0;
+    }
+    to {
+      --k-gelir: 48;
+      --r-gelir: 500;
+    }
+  }
+  @keyframes cu-gider {
+    from {
+      --k-gider: 0;
+      --r-gider: 0;
+    }
+    to {
+      --k-gider: 12;
+      --r-gider: 300;
+    }
+  }
+  @keyframes cu-kasa {
+    from {
+      --k-kasa: 0;
+      --r-kasa: 0;
+    }
+    to {
+      --k-kasa: 36;
+      --r-kasa: 200;
+    }
+  }
+  @keyframes cu-komis {
+    from {
+      --k-komis: 0;
+      --r-komis: 0;
+    }
+    to {
+      --k-komis: 4;
+      --r-komis: 850;
+    }
+  }
+  .metric__val {
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene6;
+  }
+  .m-gelir .metric__val {
+    animation-name: cu-gelir;
+    animation-range: cover 26% cover 80%;
+  }
+  .m-gider .metric__val {
+    animation-name: cu-gider;
+    animation-range: cover 30% cover 82%;
+  }
+  .m-kasa .metric__val {
+    animation-name: cu-kasa;
+    animation-range: cover 34% cover 84%;
+  }
+  .m-komis .metric__val {
+    animation-name: cu-komis;
+    animation-range: cover 30% cover 82%;
+  }
+
+  /* --- Sahne 7: tatil arka planı crossfade + bildirim süzülür --- */
+  @keyframes s7-bg-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .s7-bg {
+    animation-name: s7-bg-in;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --scene7;
+    animation-range: cover 2% cover 34%;
+  }
+  /* Bildirim üstten süzülür (translateY + opacity), kısa settle, sonra dwell */
+  @keyframes s7-notif-in {
+    0%,
+    38% {
+      opacity: 0;
+      transform: translateY(-120%);
+    }
+    54% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    60% {
+      transform: translateY(-3px);
+    }
+    66%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .s7-notif {
+    animation-name: s7-notif-in;
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-soft, ease);
+    animation-timeline: --scene7;
+  }
+}
+
+/* =============================================================
+   Sahne 8 — IDLE ekran döngüsü (ZAMAN tabanlı CSS loop, scroll DEĞİL).
+   4 mini-ekran sırayla crossfade eder; hafif, sonsuz. Yalnız transform/opacity.
+   prefers-reduced-motion'da kapanır (aşağıda) → tek statik ekran.
+   ============================================================= */
+@keyframes idle-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.995);
+  }
+  4%,
+  22% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  27%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.995);
+  }
+}
+.idle-screen {
+  animation: idle-fade 16s var(--ease-soft) infinite;
+  will-change: opacity, transform;
+}
+.idle-screen:nth-child(1) {
+  animation-delay: 0s;
+}
+.idle-screen:nth-child(2) {
+  animation-delay: 4s;
+}
+.idle-screen:nth-child(3) {
+  animation-delay: 8s;
+}
+.idle-screen:nth-child(4) {
+  animation-delay: 12s;
 }
 
 /* =============================================================
@@ -236,11 +717,13 @@
    ============================================================= */
 @supports not (animation-timeline: view()) {
   .scene2-scroll,
-  .scene3-scroll {
+  .scene3-scroll,
+  .scene4-scroll {
     min-height: 0;
   }
   .scene2-scroll .scene-pin,
-  .scene3-scroll .scene-pin {
+  .scene3-scroll .scene-pin,
+  .scene4-scroll .scene-pin {
     position: static;
     height: auto;
     padding-block: clamp(3rem, 10vh, 7rem);
@@ -260,16 +743,109 @@
     height: auto;
     opacity: 1;
   }
+  /* Sahne 4: 4 adım statik dizili, tüm seçimler okunur */
+  .scene4-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene4-scroll .wiz {
+    position: relative;
+    height: auto;
+  }
+  .scene4-scroll .wz-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    overflow: visible;
+  }
+  .scene4-scroll .wz-panel {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    transform: none;
+  }
+  .scene4-scroll .wz-dot__on,
+  .scene4-scroll .wz-card__ring,
+  .scene4-scroll .wz-card__check,
+  .scene4-scroll .wz-emp__check,
+  .scene4-scroll .wz-day__on,
+  .scene4-scroll .wz-slot__on,
+  .scene4-scroll .wz-summary,
+  .scene4-scroll .wz-done {
+    opacity: 1;
+  }
+  .scene4-scroll .wz-bar i {
+    transform: scaleX(1);
+  }
+  /* Sahne 5: iki ekran statik istif (ikisi de okunur) */
+  .scene5-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene5-scroll .s5-screen {
+    position: relative;
+    inset: auto;
+    height: auto;
+    opacity: 1;
+    transform: none;
+  }
+  /* Sahne 6: ledger statik, count-up son değerinde (initial-value) sabit */
+  .scene6-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene6-scroll .ledger {
+    position: relative;
+    inset: auto;
+    height: auto;
+  }
+  /* Sahne 7: unpin; tatil bg + bildirim statik ve görünür */
+  .scene7-scroll {
+    min-height: 0;
+  }
+  .scene7-scroll .scene-pin {
+    position: static;
+    height: auto;
+    padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  .scene7-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene7-scroll .s7-screen {
+    position: relative;
+    inset: auto;
+    height: auto;
+  }
+  .scene7-scroll .s7-bg {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin-bottom: 0;
+    opacity: 1;
+  }
+  .scene7-scroll .s7-notif {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    opacity: 1;
+    transform: none;
+    margin: 0 0 0.2rem;
+  }
+  /* Sahne 8 idle döngüsü zaman-tabanlı → burada da çalışır (dokunma) */
 }
 
 /* ---- prefers-reduced-motion: scrub durur, içerik statik ve okunur ---- */
 @media (prefers-reduced-motion: reduce) {
   .scene2-scroll,
-  .scene3-scroll {
+  .scene3-scroll,
+  .scene4-scroll {
     min-height: 0;
   }
   .scene2-scroll .scene-pin,
-  .scene3-scroll .scene-pin {
+  .scene3-scroll .scene-pin,
+  .scene4-scroll .scene-pin {
     position: static;
     height: auto;
     padding-block: clamp(3rem, 10vh, 7rem);
@@ -288,5 +864,117 @@
     height: auto;
     opacity: 1 !important;
     animation: none !important;
+  }
+  /* Sahne 4: 4 adım statik ve okunur; tüm seçimler görünür, boş scroll yok */
+  .scene4-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene4-scroll .wiz {
+    position: relative !important;
+    height: auto;
+  }
+  .scene4-scroll .wz-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    overflow: visible;
+  }
+  .scene4-scroll .wz-panel {
+    position: relative !important;
+    inset: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .scene4-scroll .wz-dot__on,
+  .scene4-scroll .wz-card__ring,
+  .scene4-scroll .wz-card__check,
+  .scene4-scroll .wz-emp__check,
+  .scene4-scroll .wz-day__on,
+  .scene4-scroll .wz-slot__on,
+  .scene4-scroll .wz-summary,
+  .scene4-scroll .wz-done {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .scene4-scroll .wz-cta {
+    transform: none !important;
+    animation: none !important;
+  }
+  .scene4-scroll .wz-bar i {
+    transform: scaleX(1) !important;
+    animation: none !important;
+  }
+  /* Sahne 5: iki ekran statik dizili, ikisi de okunur */
+  .scene5-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene5-scroll .s5-screen {
+    position: relative !important;
+    inset: auto;
+    height: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  /* Sahne 6: ledger statik; count-up animasyonu kapalı → @property
+     initial-value = HEDEF → son değer sabit gösterilir (boş scroll yok) */
+  .scene6-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene6-scroll .ledger {
+    position: relative !important;
+    inset: auto;
+    height: auto;
+  }
+  .scene6-scroll .metric__val {
+    animation: none !important;
+  }
+  /* Sahne 7: unpin; tatil bg + bildirim son halinde statik, boş scroll yok */
+  .scene7-scroll {
+    min-height: 0;
+  }
+  .scene7-scroll .scene-pin {
+    position: static;
+    height: auto;
+    padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  .scene7-scroll .surface__stack {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .scene7-scroll .s7-screen {
+    position: relative !important;
+    inset: auto;
+    height: auto;
+  }
+  .scene7-scroll .s7-bg {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin-bottom: 0;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .scene7-scroll .s7-notif {
+    position: relative !important;
+    top: auto;
+    left: auto;
+    right: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    margin: 0 0 0.2rem;
+    animation: none !important;
+  }
+  /* Sahne 8: idle döngü kapanır → yalnız ilk ekran statik görünür */
+  .idle-screen {
+    animation: none !important;
+  }
+  .idle-screen:first-child {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

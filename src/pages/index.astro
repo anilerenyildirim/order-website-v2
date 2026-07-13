@@ -3,6 +3,11 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Scene2 from '../components/Scene2.astro';
 import Scene3 from '../components/Scene3.astro';
+import Scene4 from '../components/Scene4.astro';
+import Scene5 from '../components/Scene5.astro';
+import Scene6 from '../components/Scene6.astro';
+import Scene7 from '../components/Scene7.astro';
+import Scene8 from '../components/Scene8.astro';
 ---
 
 <Base>
@@ -10,54 +15,10 @@ import Scene3 from '../components/Scene3.astro';
     <Hero />
     <Scene2 />
     <Scene3 />
-
-    <!-- İniş bandı (sonraki sahneler: rezervasyon, muhasebe, kapanış) -->
-    <footer class="landing" id="demo">
-      <p class="landing__eyebrow">
-        <span class="landing__tick"></span>DEVAMI YAKINDA
-      </p>
-      <p class="landing__line">
-        Randevular, sektörler, rezervasyon sihirbazı, muhasebe ve dahası —
-        hikâye buradan sürüyor.
-      </p>
-    </footer>
+    <Scene4 />
+    <Scene5 />
+    <Scene6 />
+    <Scene7 />
+    <Scene8 />
   </main>
 </Base>
-
-<style>
-  .landing {
-    min-height: 70vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1rem;
-    width: min(1180px, 100% - 2.5rem);
-    margin-inline: auto;
-    padding-block: clamp(3rem, 12vh, 8rem);
-  }
-  .landing__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .landing__tick {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 2px;
-    background: var(--accent);
-  }
-  .landing__line {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3.5vw, 2.6rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--text-strong);
-    max-width: 24ch;
-    text-wrap: balance;
-  }
-</style>

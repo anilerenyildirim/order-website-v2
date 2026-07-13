@@ -1,0 +1,252 @@
+---
+// Sahne 5 — "Sistem size gore hareket eder". Kisa sticky capa; yuzey icinde
+// iki temsili ekran (Calisanlar -> Calisma saatleri) tek sefer crossfade eder
+// (Sahne 3 deseni, --scene5). Ortam kirmizi, morph yok. Ekranlar TEMSILI.
+import ScreenSurface from './ScreenSurface.astro';
+
+const staff = [
+  { n: 'Kadir Usta', i: 'K', tag: 'Saç & sakal', st: 'Müsait', on: true },
+  { n: 'Emre', i: 'E', tag: 'Fade uzmanı', st: 'Molada', on: false },
+  { n: 'Selin', i: 'S', tag: 'Renklendirme', st: 'Müsait', on: true },
+  { n: 'Deniz', i: 'D', tag: 'Tıraş & bakım', st: 'İzinli', on: false },
+];
+
+const hours = [
+  { d: 'Pzt', h: '09:00 – 19:00', open: true },
+  { d: 'Sal', h: '09:00 – 19:00', open: true },
+  { d: 'Çar', h: '09:00 – 19:00', open: true },
+  { d: 'Per', h: '09:00 – 19:00', open: true },
+  { d: 'Cum', h: '09:00 – 20:00', open: true },
+  { d: 'Cmt', h: '10:00 – 18:00', open: true },
+  { d: 'Paz', h: 'Kapalı', open: false },
+];
+---
+
+<section class="scene5-scroll">
+  <div class="scene-pin">
+    <div class="scene-grid">
+      <div class="scene-grid__text">
+        <p class="scene-eyebrow">
+          <span class="scene-eyebrow__tick"></span>SAHNE 05 · DÜZEN
+        </p>
+        <h2 class="scene-title">
+          Siz sisteme göre değil, <span class="scene-accent">sistem size göre</span>
+          hareket eder.
+        </h2>
+        <p class="scene-sub">
+          Çalışanlar, çalışma saatleri, kurallar — hepsi sizin düzeninize göre.
+        </p>
+      </div>
+
+      <div class="scene-grid__surface">
+        <ScreenSurface>
+          <!-- Ekran 1: Calisanlar -->
+          <div class="screen s5-screen s5-staff">
+            <header class="s5-top glass-bar">
+              <span class="s5-id">
+                <span class="s5-name">Kadir Berber</span>
+                <span class="s5-mod">Ekip</span>
+              </span>
+              <span class="s5-tag">4 ÇALIŞAN</span>
+            </header>
+            <div class="s5-body">
+              {
+                staff.map((s) => (
+                  <div class="s5-emp">
+                    <span class="s5-av" aria-hidden="true">{s.i}</span>
+                    <span class="s5-emp__id">
+                      <span class="s5-emp__n">{s.n}</span>
+                      <span class="s5-emp__t">{s.tag}</span>
+                    </span>
+                    <span class:list={['s5-st', s.on && 's5-st--on']}>{s.st}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Ekran 2: Calisma saatleri (haftalik satir-ici mesai) -->
+          <div class="screen s5-screen s5-hours">
+            <header class="s5-top glass-bar">
+              <span class="s5-id">
+                <span class="s5-name">Çalışma Saatleri</span>
+                <span class="s5-mod">Haftalık düzen</span>
+              </span>
+              <span class="s5-hint">Tüm günlere uygula</span>
+            </header>
+            <div class="s5-body">
+              {
+                hours.map((r) => (
+                  <div class:list={['s5-day', !r.open && 's5-day--off']}>
+                    <span class="s5-day__d">{r.d}</span>
+                    <span class="s5-day__h">{r.h}</span>
+                    <span class="s5-day__sw" aria-hidden="true" />
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </ScreenSurface>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s5-staff,
+  .s5-hours {
+    background: var(--surface);
+  }
+  .s5-top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    flex: 0 0 auto;
+  }
+  .s5-id {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .s5-name {
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 0.98rem;
+  }
+  .s5-mod {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .s5-tag,
+  .s5-hint {
+    flex: 0 0 auto;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .s5-hint {
+    letter-spacing: 0.02em;
+    text-transform: none;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  .s5-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.9rem 1rem 1.1rem;
+    overflow: clip;
+  }
+
+  /* Ekran 1 — calisan satirlari */
+  .s5-emp {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    border: 1px solid var(--hairline);
+  }
+  .s5-av {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: color-mix(in srgb, var(--accent) 20%, var(--surface-2));
+    color: var(--text-strong);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .s5-emp__id {
+    display: flex;
+    flex-direction: column;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .s5-emp__n {
+    color: var(--text-strong);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .s5-emp__t {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  .s5-st {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  }
+  .s5-st--on {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  /* Ekran 2 — haftalik saatler */
+  .s5-day {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    border: 1px solid var(--hairline);
+  }
+  .s5-day__d {
+    flex: 0 0 2.4rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 0.86rem;
+  }
+  .s5-day__h {
+    margin-right: auto;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* satir-ici acik/kapali anahtari (temsili, statik) */
+  .s5-day__sw {
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: 1.15rem;
+    border-radius: 999px;
+    background: var(--accent);
+    position: relative;
+  }
+  .s5-day__sw::after {
+    content: '';
+    position: absolute;
+    top: 0.15rem;
+    right: 0.15rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: var(--accent-contrast);
+  }
+  .s5-day--off .s5-day__h {
+    color: var(--muted);
+  }
+  .s5-day--off .s5-day__sw {
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+  }
+  .s5-day--off .s5-day__sw::after {
+    right: auto;
+    left: 0.15rem;
+    background: var(--muted);
+  }
+</style>

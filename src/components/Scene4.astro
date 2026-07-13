@@ -1,0 +1,33 @@
+---
+// Sahne 4 — Rezervasyon sihirbazi (ISKELET PLACEHOLDER). Baslik + yuzey
+// pinlenir; scroll ilerledikce wizard 4 adimi SIRAYLA gecer (Hizmet -> Calisan
+// -> Tarih/Saat -> Iletisim). Mekanik scenes.css'te (--scene4). Ortam kirmizi,
+// morph yok. Sahne 1'deki cabukrandevu.com/kadir-berber linkinin "odulu".
+import ScreenSurface from './ScreenSurface.astro';
+import WizardScreen from './screens/WizardScreen.astro';
+---
+
+<section class="scene4-scroll">
+  <div class="scene-pin">
+    <div class="scene-grid">
+      <div class="scene-grid__text">
+        <p class="scene-eyebrow">
+          <span class="scene-eyebrow__tick"></span>SAHNE 04 · REZERVASYON
+        </p>
+        <h2 class="scene-title">
+          Erişilebilir, <span class="scene-accent">özel</span> bir randevu deneyimi.
+        </h2>
+        <p class="scene-sub">
+          Müşteri linke tıklar; hizmetini, personelini, saatini birkaç adımda
+          seçer. Randevu düşer.
+        </p>
+      </div>
+
+      <div class="scene-grid__surface">
+        <ScreenSurface>
+          <WizardScreen />
+        </ScreenSurface>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,553 @@
+---
+// WizardScreen — Sahne 4 "rezervasyon sihirbazi" (ISKELET PLACEHOLDER).
+//
+// PLACEHOLDER: gercek wizard gorseli frontend bitince gelecek. Adim YAPISI ve
+// SIRASI gercek ORDER akisi (Hizmet -> Calisan -> Tarih/Saat -> Iletisim), ama
+// icindeki gorsel detay (hizmet kartlari, calisanlar, takvim, veriler) TEMSILI.
+//
+// Mekanik scenes.css'te (--scene4): tek yuzey pinlenir, ust ilerleme gostergesi
+// KALICI (scroll'la dolar), 4 adim paneli scroll'la SIRAYLA crossfade eder
+// (Sahne 3 deseni) + hafif yukari suzulme. Adim atlanamaz (scroll'a scrub'li).
+// Ortam kirmizi (varsayilan --accent), morph yok. Sahne 1 link kartindaki
+// cabukrandevu.com/kadir-berber ile kavramsal kopru (ustte URL ipucu).
+---
+
+<div class="screen wiz">
+  <!-- KALICI baslik + ilerleme gostergesi (crossfade etmez, dolar) -->
+  <header class="wz-head">
+    <div class="wz-brand">
+      <span class="wz-brand__dot" aria-hidden="true"></span>
+      <span class="wz-brand__url">cabukrandevu.com/kadir-berber</span>
+    </div>
+
+    <div class="wz-steps" aria-hidden="true">
+      <span class="wz-step" data-s="1">
+        <span class="wz-dot"><i class="wz-dot__on"></i><b>1</b></span>
+        <em>Hizmet</em>
+      </span>
+      <span class="wz-bar" data-s="1"><i></i></span>
+      <span class="wz-step" data-s="2">
+        <span class="wz-dot"><i class="wz-dot__on"></i><b>2</b></span>
+        <em>Çalışan</em>
+      </span>
+      <span class="wz-bar" data-s="2"><i></i></span>
+      <span class="wz-step" data-s="3">
+        <span class="wz-dot"><i class="wz-dot__on"></i><b>3</b></span>
+        <em>Tarih</em>
+      </span>
+      <span class="wz-bar" data-s="3"><i></i></span>
+      <span class="wz-step" data-s="4">
+        <span class="wz-dot"><i class="wz-dot__on"></i><b>4</b></span>
+        <em>İletişim</em>
+      </span>
+    </div>
+  </header>
+
+  <!-- Adim panelleri: absolute istif, --scene4 ile crossfade -->
+  <div class="wz-body">
+    <!-- PLACEHOLDER: Adim 1/4 — Hizmet (coklu secim, 1-2 kart secili olur) -->
+    <section class="wz-panel" data-p="1">
+      <p class="wz-label">Adım 1 / 4 · Hizmet seçin</p>
+      <div class="wz-grid">
+        <div class="wz-card" data-sel="a">
+          <i class="wz-card__ring" aria-hidden="true"></i>
+          <i class="wz-card__check" aria-hidden="true"></i>
+          <span class="wz-card__a">Saç Kesimi</span>
+          <span class="wz-card__b">25 dk · 250₺</span>
+        </div>
+        <div class="wz-card" data-sel="b">
+          <i class="wz-card__ring" aria-hidden="true"></i>
+          <i class="wz-card__check" aria-hidden="true"></i>
+          <span class="wz-card__a">Sakal</span>
+          <span class="wz-card__b">15 dk · 120₺</span>
+        </div>
+        <div class="wz-card">
+          <span class="wz-card__a">Saç + Sakal</span>
+          <span class="wz-card__b">40 dk · 320₺</span>
+        </div>
+        <div class="wz-card">
+          <span class="wz-card__a">Çocuk Kesimi</span>
+          <span class="wz-card__b">20 dk · 180₺</span>
+        </div>
+      </div>
+      <div class="wz-summary">
+        <span>Seçilen: <b>2</b></span>
+        <span>40 dk</span>
+        <span>370₺</span>
+      </div>
+    </section>
+
+    <!-- PLACEHOLDER: Adim 2/4 — Calisan (belirli calisan secilir, oto-ata YOK) -->
+    <section class="wz-panel" data-p="2">
+      <p class="wz-label">Adım 2 / 4 · Çalışan seçin</p>
+      <div class="wz-list">
+        <div class="wz-emp" data-sel="emp">
+          <span class="wz-emp__av" aria-hidden="true">K</span>
+          <span class="wz-emp__id">
+            <span class="wz-emp__a">Kadir Usta</span>
+            <span class="wz-emp__b">Saç &amp; sakal</span>
+          </span>
+          <i class="wz-emp__check" aria-hidden="true"></i>
+        </div>
+        <div class="wz-emp">
+          <span class="wz-emp__av" aria-hidden="true">E</span>
+          <span class="wz-emp__id">
+            <span class="wz-emp__a">Emre</span>
+            <span class="wz-emp__b">Fade uzmanı</span>
+          </span>
+        </div>
+        <div class="wz-emp">
+          <span class="wz-emp__av" aria-hidden="true">S</span>
+          <span class="wz-emp__id">
+            <span class="wz-emp__a">Selin</span>
+            <span class="wz-emp__b">Renklendirme</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLACEHOLDER: Adim 3/4 — Tarih/Saat (bir gun, sonra bir saat secilir) -->
+    <section class="wz-panel" data-p="3">
+      <p class="wz-label">Adım 3 / 4 · Tarih &amp; saat</p>
+      <div class="wz-cal">
+        <div class="wz-cal__head">
+          <span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span>
+          <span>Cu</span><span>Ct</span><span>Pz</span>
+        </div>
+        <div class="wz-cal__grid">
+          <span class="wz-day wz-day--mut">28</span>
+          <span class="wz-day wz-day--mut">29</span>
+          <span class="wz-day wz-day--mut">30</span>
+          <span class="wz-day">1</span>
+          <span class="wz-day">2</span>
+          <span class="wz-day">3</span>
+          <span class="wz-day">4</span>
+          <span class="wz-day">5</span>
+          <span class="wz-day" data-sel="day">6<i class="wz-day__on" aria-hidden="true"></i></span>
+          <span class="wz-day">7</span>
+          <span class="wz-day">8</span>
+          <span class="wz-day">9</span>
+          <span class="wz-day">10</span>
+          <span class="wz-day">11</span>
+        </div>
+      </div>
+      <div class="wz-times">
+        <span class="wz-slot">10:00</span>
+        <span class="wz-slot">11:30</span>
+        <span class="wz-slot" data-sel="time">14:00<i class="wz-slot__on" aria-hidden="true"></i></span>
+        <span class="wz-slot">15:30</span>
+        <span class="wz-slot">17:00</span>
+      </div>
+    </section>
+
+    <!-- PLACEHOLDER: Adim 4/4 — Iletisim + Onayla (sonda vurgulanir) -->
+    <section class="wz-panel" data-p="4">
+      <p class="wz-label">Adım 4 / 4 · İletişim</p>
+      <div class="wz-form">
+        <label class="wz-field">
+          <span class="wz-field__lbl">Ad Soyad</span>
+          <span class="wz-field__in">Ahmet Yılmaz</span>
+        </label>
+        <label class="wz-field">
+          <span class="wz-field__lbl">Telefon</span>
+          <span class="wz-field__in">+90 532 000 00 00</span>
+        </label>
+      </div>
+      <div class="wz-confirm">
+        <span class="wz-cta">
+          <i class="wz-cta__glow" aria-hidden="true"></i>
+          Randevuyu Onayla
+        </span>
+        <span class="wz-done">✅ Randevunuz düştü — Yarın 14:00</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .wiz {
+    background: var(--surface);
+  }
+
+  /* --- Kalici baslik + ilerleme --- */
+  .wz-head {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem 0.95rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .wz-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .wz-brand__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 auto;
+  }
+  .wz-brand__url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wz-steps {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .wz-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.32rem;
+    flex: 0 0 auto;
+  }
+  .wz-dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    border: 1px solid var(--edge);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .wz-dot b {
+    position: relative;
+    z-index: 1;
+    color: var(--text-strong); /* hem koyu dot hem accent dolgu uzerinde okunur */
+  }
+  /* accent dolgu — adim aktif olunca opacity ile gorunur (scenes.css);
+     dolgu gelince numara accent-contrast'a doner (okunur kalir). */
+  .wz-dot__on {
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    z-index: 0;
+  }
+  .wz-step em {
+    font-size: 0.64rem;
+    font-style: normal;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+  /* baglayici ilerleme cizgisi — scaleX ile dolar (scenes.css) */
+  .wz-bar {
+    position: relative;
+    flex: 1 1 auto;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--edge);
+    margin-top: -0.75rem; /* dot merkezine hizala */
+    overflow: hidden;
+  }
+  .wz-bar i {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  /* --- Panel istifi --- */
+  .wz-body {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: clip;
+  }
+  .wz-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1rem 1rem 1.1rem;
+    will-change: opacity, transform;
+  }
+  .wz-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* Adim 1 — hizmet kartlari */
+  .wz-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+    flex: 1 1 auto;
+    align-content: start;
+  }
+  .wz-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    border: 1px solid var(--hairline);
+    transition: none;
+  }
+  .wz-card__a {
+    color: var(--text-strong);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .wz-card__b {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  /* secili state: accent ring + check (opacity ile scenes.css'ten) */
+  .wz-card__check {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+  }
+  .wz-card__check::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-contrast);
+    clip-path: polygon(41% 66%, 20% 47%, 13% 55%, 41% 80%, 82% 32%, 74% 26%);
+  }
+  /* secili kart accent kenar halkasi — opacity ile belirir (scenes.css) */
+  .wz-card__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: 14px;
+    border: 1.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .wz-summary {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    font-size: 0.82rem;
+    color: var(--text);
+    opacity: 0; /* secim tamamlaninca gorunur (scenes.css) */
+  }
+  .wz-summary b {
+    color: var(--accent);
+  }
+
+  /* Adim 2 — calisan listesi */
+  .wz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1 1 auto;
+  }
+  .wz-emp {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    border: 1px solid var(--hairline);
+  }
+  .wz-emp__av {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: color-mix(in srgb, var(--accent) 20%, var(--surface-2));
+    color: var(--text-strong);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .wz-emp__id {
+    display: flex;
+    flex-direction: column;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .wz-emp__a {
+    color: var(--text-strong);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .wz-emp__b {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  .wz-emp__check {
+    position: relative;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--accent);
+    opacity: 0;
+  }
+  .wz-emp__check::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-contrast);
+    clip-path: polygon(41% 66%, 20% 47%, 13% 55%, 41% 80%, 82% 32%, 74% 26%);
+  }
+
+  /* Adim 3 — takvim + saatler */
+  .wz-cal {
+    flex: 1 1 auto;
+  }
+  .wz-cal__head,
+  .wz-cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.28rem;
+  }
+  .wz-cal__head {
+    margin-bottom: 0.4rem;
+  }
+  .wz-cal__head span {
+    text-align: center;
+    font-size: 0.66rem;
+    color: var(--muted);
+  }
+  .wz-day {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+  .wz-day--mut {
+    color: color-mix(in srgb, var(--muted) 55%, transparent);
+  }
+  .wz-day__on {
+    position: absolute;
+    inset: 0;
+    border-radius: 9px;
+    background: var(--accent);
+    opacity: 0;
+    z-index: -1;
+  }
+  .wz-day[data-sel] {
+    color: var(--accent-contrast);
+    font-weight: 600;
+  }
+  .wz-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+  }
+  .wz-slot {
+    position: relative;
+    padding: 0.42rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+  }
+  .wz-slot[data-sel] {
+    color: var(--accent-contrast);
+    font-weight: 600;
+    border-color: transparent;
+  }
+  .wz-slot__on {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    opacity: 0;
+    z-index: -1;
+  }
+
+  /* Adim 4 — iletisim + onay */
+  .wz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1 1 auto;
+  }
+  .wz-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .wz-field__lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .wz-field__in {
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    color: var(--text-strong);
+    font-size: 0.9rem;
+  }
+  .wz-confirm {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+  .wz-cta {
+    position: relative;
+    text-align: center;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 0.94rem;
+    font-weight: 600;
+    will-change: transform;
+    overflow: hidden;
+  }
+  /* onay vurgusu: sonda hafif isik (opacity), scale scenes.css'te */
+  .wz-cta__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      120% 100% at 50% 0%,
+      rgb(from var(--accent-contrast) r g b / 0.35),
+      transparent 70%
+    );
+    opacity: 0;
+  }
+  .wz-done {
+    text-align: center;
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--accent) 70%, var(--text));
+    opacity: 0; /* en sonda "randevu dustu" (scenes.css) */
+  }
+</style>

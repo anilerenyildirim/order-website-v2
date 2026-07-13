@@ -1,0 +1,237 @@
+---
+// Sahne 6 — "Defter/hesap derdinden kurtulun". ILK ALTIN ortam sahnesi.
+// Pinli-scrub: bolum pinlenir, metrik kartlari count-up ile 0'dan hedefe SCROLL
+// ilerlemesiyle sayar (JS YOK — registered @property <integer> + counter(),
+// scenes.css). Ortam --accent kirmizidan ALTINA morph eder (scroll.css
+// accent-gold, --scene6), sahne bitince kirmiza doner. Ekran TEMSILI.
+//
+// count-up bicimi: her deger bin ayraciyla ikiye bolunur (k = bin, r = son 3
+// hane, pad3 ile sifir dolgulu). Iki sayac ayni @keyframes'ten ayni ilerlemeyle
+// surulur → tabular-nums ile zipmadan artar, son degerde durur. reduced-motion/
+// destek yoksa @property initial-value = HEDEF olduğundan son deger sabit gorunur.
+import ScreenSurface from './ScreenSurface.astro';
+
+const perf = [
+  { n: 'Kadir Usta', i: 'K', op: '84 işlem', earn: '9.200' },
+  { n: 'Emre', i: 'E', op: '61 işlem', earn: '6.400' },
+  { n: 'Selin', i: 'S', op: '47 işlem', earn: '5.100' },
+];
+---
+
+<section class="scene6-scroll">
+  <div class="scene-pin">
+    <div class="scene-grid">
+      <div class="scene-grid__text">
+        <p class="scene-eyebrow">
+          <span class="scene-eyebrow__tick"></span>SAHNE 06 · MUHASEBE
+        </p>
+        <h2 class="scene-title">
+          Defter tutmaktan, <span class="scene-accent">hesap yapmaktan</span>
+          kurtulun.
+        </h2>
+        <p class="scene-sub">
+          Ciro, gider, komisyon — otomatik hesaplanır. Rakamlar sizin için
+          çalışır.
+        </p>
+      </div>
+
+      <div class="scene-grid__surface">
+        <ScreenSurface>
+          <div class="screen ledger">
+            <header class="lg-top glass-bar">
+              <span class="lg-id">
+                <span class="lg-name">Kadir Berber</span>
+                <span class="lg-mod">Muhasebe</span>
+              </span>
+              <span class="lg-period">Bu ay</span>
+            </header>
+
+            <div class="lg-body">
+              <!-- Metrik kartlari — count-up -->
+              <div class="lg-metrics">
+                <div class="metric m-gelir">
+                  <span class="metric__lbl">Gelir</span>
+                  <span class="metric__val" aria-label="48.500 lira"></span>
+                </div>
+                <div class="metric m-gider">
+                  <span class="metric__lbl">Gider</span>
+                  <span class="metric__val" aria-label="12.300 lira"></span>
+                </div>
+                <div class="metric m-kasa">
+                  <span class="metric__lbl">Kasa</span>
+                  <span class="metric__val" aria-label="36.200 lira"></span>
+                </div>
+                <div class="metric m-komis">
+                  <span class="metric__lbl">Komisyon</span>
+                  <span class="metric__val" aria-label="4.850 lira"></span>
+                </div>
+              </div>
+
+              <!-- Calisan performans satirlari (temsili, statik) -->
+              <div class="lg-perf">
+                <p class="lg-perf__h">Çalışan performansı</p>
+                {
+                  perf.map((p) => (
+                    <div class="lg-row">
+                      <span class="lg-av" aria-hidden="true">{p.i}</span>
+                      <span class="lg-row__n">{p.n}</span>
+                      <span class="lg-row__op">{p.op}</span>
+                      <span class="lg-row__e">{p.earn} ₺</span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </ScreenSurface>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ledger {
+    background: var(--surface);
+  }
+  .lg-top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    flex: 0 0 auto;
+  }
+  .lg-id {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .lg-name {
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 0.98rem;
+  }
+  .lg-mod {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .lg-period {
+    flex: 0 0 auto;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent); /* altin ortamda altina doner */
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .lg-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0.95rem 1rem 1.1rem;
+    overflow: clip;
+  }
+
+  /* --- Metrik kartlari --- */
+  .lg-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.75rem 0.8rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--hairline));
+  }
+  .metric__lbl {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .metric__val {
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    font-weight: 500;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums; /* zipmasin */
+    letter-spacing: -0.01em;
+  }
+  /* count-up degeri: k (bin) "." r (son 3 hane, pad3) + para birimi.
+     counter-reset var()'lari @property <integer>'lardan okur; deger animasyonla
+     (scenes.css) her karede degisir → counter() icerigi artar. Animasyon yoksa
+     @property initial-value = HEDEF → son deger gorunur. \20BA = TL isareti. */
+  .m-gelir .metric__val {
+    counter-reset: kk var(--k-gelir) rr var(--r-gelir);
+  }
+  .m-gider .metric__val {
+    counter-reset: kk var(--k-gider) rr var(--r-gider);
+  }
+  .m-kasa .metric__val {
+    counter-reset: kk var(--k-kasa) rr var(--r-kasa);
+  }
+  .m-komis .metric__val {
+    counter-reset: kk var(--k-komis) rr var(--r-komis);
+  }
+  .metric__val::after {
+    content: counter(kk) '.' counter(rr, pad3) ' \20BA';
+  }
+
+  /* --- Performans satirlari --- */
+  .lg-perf {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .lg-perf__h {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lg-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+    border: 1px solid var(--hairline);
+  }
+  .lg-av {
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+    color: var(--text-strong);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+  .lg-row__n {
+    color: var(--text-strong);
+    font-size: 0.86rem;
+    font-weight: 500;
+    margin-right: auto;
+  }
+  .lg-row__op {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .lg-row__e {
+    color: var(--accent); /* altin */
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 4.2rem;
+    text-align: right;
+  }
+</style>

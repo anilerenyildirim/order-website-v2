@@ -60,15 +60,19 @@
 /* ---- Scroll-driven crossfade + accent morph ----
    Yalnız native scroll-timeline destekleniyorsa. */
 @supports (animation-timeline: view()) {
-  /* Boot→WA crossfade erken tamamlanır (pin başına kadar); kalan pin mesaj
-     scrub'ına kalır. */
+  /* TÜM crossfade/morph animasyonları mesaj scrub'ıyla AYNI koordinatta:
+     animation-range: contain 0%..100% → sayfa tepesi = %0 (default `cover`
+     tepede %25 okur; regresyonun kök sebebi buydu). 0% keyframe'i açıkça
+     Hero durumunu (boot görünür, WA/Sahne1 gizli, accent kırmızı) sabitler;
+     fill-mode both ile timeline başında bu 0%-durumu görünür.
+     Crossfade Hero dilimin SONUNDA (%6→%14) olur; mesajlar %14'te başlar. */
   @keyframes stage-boot {
     0%,
-    14% {
+    6% {
       opacity: 1;
       transform: scale(1);
     }
-    30%,
+    14%,
     100% {
       opacity: 0;
       transform: scale(1.04);
@@ -76,11 +80,11 @@
   }
   @keyframes stage-wa {
     0%,
-    18% {
+    6% {
       opacity: 0;
       transform: scale(0.985);
     }
-    34%,
+    14%,
     100% {
       opacity: 1;
       transform: scale(1);
@@ -88,11 +92,11 @@
   }
   @keyframes head-hero {
     0%,
-    14% {
+    6% {
       opacity: 1;
       transform: translateY(0);
     }
-    28%,
+    14%,
     100% {
       opacity: 0;
       transform: translateY(-14px);
@@ -100,35 +104,62 @@
   }
   @keyframes head-wa {
     0%,
-    18% {
+    6% {
       opacity: 0;
       transform: translateY(16px);
     }
-    32%,
+    14%,
     100% {
       opacity: 1;
       transform: translateY(0);
     }
   }
-  /* Ortam ışığı: kırmızı → yeşil → kırmızı. Yeşil, WABA mesaj scrub'ı boyunca
-     (pin ortası) TUTULUR; kırmızı ancak Sahne 2'ye çıkışta döner.
+  /* Ortam ışığı: kırmızı → yeşil → kırmızı. Kırmızı, Hero dilimi boyunca
+     (%0-6) TAM tutulur; kehribar ara ton yalnızca %6-14 crossfade'inde
+     görünür, tepeye SIZMAZ. Yeşil, WABA mesaj scrub'ı boyunca (%14-82)
+     tutulur; kırmızı Sahne 2'ye çıkışta (%82-96) döner.
      Registered <color> oklab enterpole eder → oklch ara duraklarla temiz yol. */
   @keyframes accent-morph {
     0%,
-    20% {
+    6% {
       --accent: var(--accent-red);
     }
-    26% {
+    10% {
       --accent: color-mix(in oklch, var(--accent-red), var(--accent-green));
     }
-    32%,
-    70% {
+    14%,
+    82% {
       --accent: var(--accent-green);
     }
-    84% {
+    90% {
       --accent: color-mix(in oklch, var(--accent-green), var(--accent-red));
     }
-    92%,
+    96%,
+    100% {
+      --accent: var(--accent-red);
+    }
+  }
+  /* Sahne 6 ortam: kırmızı -> ALTIN -> kırmızı. Sahne girerken altına morph,
+     count-up boyunca altın TUTULUR, sahne çıkışında kırmızıya döner. Bu animasyon
+     --scene6 timeline'ında ve animation-fill-mode: none ile → aralık DIŞINDA
+     --accent'e katkı yapmaz, böylece Sahne 1'in yeşil morph'unu ezmez. Altın
+     hedefi kilitli paletten var(--gold). oklch ara durak → bantsız yol. */
+  @keyframes accent-gold {
+    0%,
+    12% {
+      --accent: var(--accent-red);
+    }
+    22% {
+      --accent: color-mix(in oklch, var(--accent-red), var(--gold));
+    }
+    30%,
+    80% {
+      --accent: var(--gold);
+    }
+    88% {
+      --accent: color-mix(in oklch, var(--gold), var(--accent-red));
+    }
+    96%,
     100% {
       --accent: var(--accent-red);
     }
@@ -137,22 +168,28 @@
   .screen--boot {
     animation: stage-boot both;
     animation-timeline: --stage;
+    animation-range: contain 0% contain 100%;
   }
   .screen--wa {
     animation: stage-wa both;
     animation-timeline: --stage;
+    animation-range: contain 0% contain 100%;
   }
   .heading--hero {
     animation: head-hero both;
     animation-timeline: --stage;
+    animation-range: contain 0% contain 100%;
   }
   .heading--wa {
     animation: head-wa both;
     animation-timeline: --stage;
+    animation-range: contain 0% contain 100%;
   }
   body {
-    animation: accent-morph both;
-    animation-timeline: --stage;
+    animation-name: accent-morph, accent-gold;
+    animation-fill-mode: both, none;
+    animation-timeline: --stage, --scene6;
+    animation-range: contain 0% contain 100%, cover 0% cover 100%;
   }
 
   /* --- Sahne 1 WABA mesajları: scroll-scrub sıralı reveal (stagger) ---

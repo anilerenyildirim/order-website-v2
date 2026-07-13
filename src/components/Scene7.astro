@@ -1,0 +1,288 @@
+---
+// Sahne 7 — "Her zaman, her yerde kontrol sizde" (duygusal doruk). Pinli-scrub:
+// bolum arka plani TATILE crossfade eder (tek AVIF, koyu overlay ile markaya
+// oturur), sonra "Yeni randevu" bildirimi ustten suzulur, kisa dwell. Yuzey
+// sabit capa; icinde temsili Randevular ekrani. Ortam KIRMIZI (morph yok).
+// PLACEHOLDER: /media/holiday-*.avif stilize seascape; gercek deniz/kumsal
+// fotografi sonra ayni yol/isimle degistirilebilir.
+import ScreenSurface from './ScreenSurface.astro';
+
+const appts = [
+  { t: '09:30', n: 'Mehmet A.', s: 'Saç kesimi', st: 'Tamam', tone: 'done' },
+  { t: '11:00', n: 'Zeynep T.', s: 'Renklendirme', st: 'Sırada', tone: 'wait' },
+  { t: '16:30', n: 'Burak D.', s: 'Sakal', st: 'Onaylı', tone: 'ok' },
+];
+---
+
+<section class="scene7-scroll">
+  <!-- Tatil arka plani: sticky, crossfade ile girer (flow yuksekligi tuketmez) -->
+  <div class="s7-bg" aria-hidden="true">
+    <img
+      class="s7-bg__img"
+      src="/media/holiday-1600.avif"
+      srcset="/media/holiday-960.avif 960w, /media/holiday-1600.avif 1600w"
+      sizes="100vw"
+      alt=""
+      width="1600"
+      height="1000"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="s7-bg__overlay"></div>
+  </div>
+
+  <div class="scene-pin">
+    <div class="scene-grid">
+      <div class="scene-grid__text">
+        <p class="scene-eyebrow">
+          <span class="scene-eyebrow__tick"></span>SAHNE 07 · KONTROL SİZDE
+        </p>
+        <h2 class="scene-title">
+          Her zaman, her yerde <span class="scene-accent">kontrol sizde</span>.
+        </h2>
+        <p class="scene-sub">
+          Siz tatildeyken bile işletmeniz işler. Yeni randevu? Anında haberiniz
+          olur.
+        </p>
+      </div>
+
+      <div class="scene-grid__surface">
+        <ScreenSurface>
+          <div class="screen s7-screen">
+            <!-- Ustten suzulen bildirim -->
+            <div class="s7-notif">
+              <span class="s7-notif__ic" aria-hidden="true">🔔</span>
+              <span class="s7-notif__tx">
+                <span class="s7-notif__t">Yeni randevu</span>
+                <span class="s7-notif__b">Ayşe K. · Yarın 14:00</span>
+              </span>
+            </div>
+
+            <header class="s7-top glass-bar">
+              <span class="s7-id">
+                <span class="s7-name">Kadir Berber</span>
+                <span class="s7-mod">Randevular · Bugün</span>
+              </span>
+              <span class="s7-tag">CANLI</span>
+            </header>
+
+            <div class="s7-body">
+              <!-- Yeni gelen (bildirimle eslesen) satir, vurgulu -->
+              <div class="s7-appt s7-appt--new">
+                <span class="s7-appt__t">14:00</span>
+                <span class="s7-appt__id">
+                  <span class="s7-appt__n">Ayşe K.</span>
+                  <span class="s7-appt__s">Saç + sakal</span>
+                </span>
+                <span class="s7-appt__st s7-appt__st--new">Yeni</span>
+              </div>
+              {
+                appts.map((a) => (
+                  <div class="s7-appt">
+                    <span class="s7-appt__t">{a.t}</span>
+                    <span class="s7-appt__id">
+                      <span class="s7-appt__n">{a.n}</span>
+                      <span class="s7-appt__s">{a.s}</span>
+                    </span>
+                    <span class:list={['s7-appt__st', `s7-appt__st--${a.tone}`]}>
+                      {a.st}
+                    </span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </ScreenSurface>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene7-scroll {
+    isolation: isolate; /* s7-bg z-index'i sahneye kapali kalsin */
+  }
+
+  /* --- Tatil arka plani --- */
+  .s7-bg {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    margin-bottom: -100dvh; /* flow yuksekligi tuketme → scene-pin ustune biner */
+    z-index: 0;
+    opacity: 0; /* --scene7 ile crossfade (scenes.css) */
+    overflow: clip;
+    will-change: opacity;
+  }
+  .s7-bg__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* markaya oturt: hafif desatur + koyu */
+    filter: saturate(0.8) brightness(0.72);
+  }
+  .s7-bg__overlay {
+    position: absolute;
+    inset: 0;
+    /* koyu, markaya oturan gradient: kenarlar siyaha erisin, orta okunur */
+    background:
+      linear-gradient(
+        180deg in oklab,
+        rgb(from var(--bg) r g b / 0.72),
+        rgb(from var(--bg) r g b / 0.5) 45%,
+        rgb(from var(--bg) r g b / 0.85)
+      ),
+      radial-gradient(
+        120% 90% at 12% 10% in oklab,
+        rgb(from var(--accent) r g b / 0.14),
+        transparent 55%
+      );
+  }
+
+  .scene7-scroll .scene-pin {
+    z-index: 1; /* icerik arka planin ustunde */
+  }
+
+  /* --- Yuzey ici: temsili Randevular --- */
+  .s7-screen {
+    background: var(--surface);
+    position: relative;
+    overflow: clip;
+  }
+  .s7-top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    flex: 0 0 auto;
+  }
+  .s7-id {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .s7-name {
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 0.98rem;
+  }
+  .s7-mod {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .s7-tag {
+    flex: 0 0 auto;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    padding: 0.28rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .s7-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.9rem 1rem 1.1rem;
+    overflow: clip;
+  }
+  .s7-appt {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    border: 1px solid var(--hairline);
+  }
+  .s7-appt__t {
+    flex: 0 0 auto;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .s7-appt__id {
+    display: flex;
+    flex-direction: column;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .s7-appt__n {
+    color: var(--text-strong);
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .s7-appt__s {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  .s7-appt__st {
+    flex: 0 0 auto;
+    font-size: 0.7rem;
+    padding: 0.24rem 0.55rem;
+    border-radius: 999px;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  }
+  .s7-appt__st--ok {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .s7-appt--new {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  }
+  .s7-appt__st--new {
+    color: var(--accent-contrast);
+    background: var(--accent);
+    font-weight: 600;
+  }
+
+  /* --- Bildirim banner'i (ustten suzulur) --- */
+  .s7-notif {
+    position: absolute;
+    top: 0.7rem;
+    left: 0.7rem;
+    right: 0.7rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--edge));
+    box-shadow: 0 14px 30px -14px rgb(from var(--accent) r g b / 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    /* baslangic: gizli/yukarida — scenes.css --scene7 ile suzulur */
+    opacity: 0;
+    transform: translateY(-120%);
+    will-change: transform, opacity;
+  }
+  .s7-notif__ic {
+    font-size: 1.1rem;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .s7-notif__tx {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .s7-notif__t {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+  .s7-notif__b {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+</style>

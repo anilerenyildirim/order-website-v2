@@ -11,10 +11,10 @@
 }
 
 html {
-  /* timeline-scope: --stage view-timeline'ını tüm belgeye görünür kılar,
-     böylece <body>'deki accent morph ve derindeki crossfade'ler aynı
-     tek zaman çizgisinden okur. */
-  timeline-scope: --stage;
+  /* timeline-scope: --stage + --scene6 view-timeline'larını tüm belgeye görünür
+     kılar, böylece <body>'deki accent morph (Sahne 1 yeşil, Sahne 6 altın) ve
+     derindeki crossfade'ler aynı zaman çizgilerinden okur. */
+  timeline-scope: --stage, --scene6;
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
 }
