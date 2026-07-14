@@ -27,28 +27,13 @@
   align-items: center;
 }
 
-/* ---- Sahneler-arası tek-hamle geçiş (proximity snap) ----
-   Snap noktası YALNIZ sahne BAŞLARINDA (bölüm başına scroll-snap-align: start).
-   Pinli bölümlerin İÇİ snap noktası içermez → scrub aralığında kullanıcı
-   istediği yerde durabilir; snap yalnız sınırlarda nazikçe çeker.
-   proximity (mandatory DEĞİL) → premium his korunur, pinli-scrub kırılmaz.
-
-   Lenis, native scroll'u JS ile sürdüğü için CSS scroll-snap ile kavga eder
-   (her karede programatik scroll → tarayıcı anında snap'ler → zıplama). Bu yüzden
-   CSS snap yalnız Lenis YOKKEN çalışır (dokunmatik, reduced-motion, JS kapalı);
-   Lenis varken (html.lenis) aynı işi Lenis'in kendi Snap'i yapar → scripts/lenis.ts */
-html:not(.lenis) {
-  scroll-snap-type: y proximity;
-}
-/* Sahne 8 snap'ten MUAF. İlke: snap yalnız PİNLİ SİNEMATİK sahneler (1-7) için;
-   Sahne 8 uzun, okunan ve etkileşimli (demo formu) bir sahne — snap hedefi olursa
-   kullanıcı ortasında dururken/form doldururken sayfa kendiliğinden aşağı çekiyor.
-   Serbest scroll; sayfa zaten footer'la doğal olarak bitiyor.
-   NOT: konum seçici (:last-child) KULLANMA — Astro bileşen <script>'lerini main
-   içinde bırakıyor, main'in son eleman çocuğu bir <script>; seçici eşleşmiyor. */
-main > section:not(.scene8) {
-  scroll-snap-align: start;
-}
+/* ---- Sahneler-arası geçiş: SNAP YOK ----
+   scroll-snap (CSS) ve Lenis Snap bilinçli olarak KULLANILMIYOR. Snap doğası
+   gereği "en yakın noktaya çek" yapar; mouse'la tık tık kaydıran kullanıcıda bu
+   ileri hareketi engelleyip geri çekme hissi veriyordu. İlke: kullanıcının ileri
+   (aşağı) gitme isteği asla engellenmez — yalnız hız yumuşatılır (scripts/lenis.ts).
+   Sahne geçişleri koreografiden gelir: pinli sahne animasyonları contain ekseninde,
+   yani adım-1'ler sahne sınırıyla hizalı → snap'siz de yerine oturuyor. */
 
 /* ---- Staggered hero reveal (yükleme anında, compositor-only) ---- */
 @keyframes reveal-up {
@@ -223,6 +208,19 @@ main > section:not(.scene8) {
     animation-fill-mode: both;
     animation-timeline: --scene6;
     animation-range: cover 0% cover 100%;
+  }
+  /* Sahne göstergesi (SceneNav) sabit konumlu → sahne bölümlerinin DIŞINDA, yani
+     yukarıdaki --accent morph'unu kalıtmaz (morph perf için bölüme daraltılmıştı).
+     Aynı iki zaman çizgisini kendisi okur → aktif dot ortamla AYNI karede döner
+     (Sahne 1 yeşil, Sahne 6 altın, gerisi kırmızı). Ekstra renk mantığı yok, aynı
+     keyframe'ler. Alt ağacı 9 düğüm → recalc maliyeti ihmal edilebilir.
+     Kırmızı katman deseniyle aynı: Sahne 6 animasyonu fill-mode: none → aralığı
+     dışında Sahne 1'in yeşilini ezmez. */
+  .snav {
+    animation-name: accent-morph, accent-gold;
+    animation-fill-mode: both, none;
+    animation-timeline: --stage, --scene6;
+    animation-range: contain 0% contain 100%, cover 0% cover 100%;
   }
 
   /* Ortam ışığı: SADECE opacity (compositor). Kırmızı katman, yeşil/altın
@@ -450,6 +448,7 @@ main > section:not(.scene8) {
   body,
   .stage-scroll,
   .scene6-scroll,
+  .snav,
   .screen--boot,
   .screen--wa,
   .heading--hero,

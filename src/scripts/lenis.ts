@@ -1,5 +1,4 @@
 import Lenis from 'lenis';
-import Snap from 'lenis/snap';
 
 /**
  * Lenis — SADECE masaüstü wheel için smooth scroll.
@@ -7,53 +6,54 @@ import Snap from 'lenis/snap';
  * - prefers-reduced-motion → tamamen kapalı.
  * - Native scroll'u sardığı için sticky + CSS scroll-timeline çalışır.
  *
- * Snap (sahneler-arası tek-hamle geçiş): Lenis her karede scroll'u JS ile
- * sürdüğünden CSS scroll-snap ile kavga eder → snap'i Lenis'in kendi motoru
- * yapar. Lenis yokken (dokunmatik / reduced-motion / JS kapalı) aynı işi CSS
- * proximity snap üstlenir (scroll.css, html:not(.lenis)).
+ * SNAP YOK. İlke: kullanıcının ileri gitme isteği asla engellenmez/geri
+ * çekilmez. Snap doğası gereği "en yakın noktaya çek" yaptığı için mouse'la
+ * tık tık kaydıran kullanıcıyı geri çekiyordu. Sahne geçişleri artık yalnız
+ * bu smooth takip + contain-eksen scroll-driven koreografiyle akıyor; adım-1'ler
+ * zaten sahne sınırına hizalı olduğu için snap'siz de yerine oturuyor.
  */
 const prefersReduced = window.matchMedia(
   '(prefers-reduced-motion: reduce)',
 ).matches;
 const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
+/** Lenis yoksa (dokunmatik / reduced-motion) null kalir → cagiran native'e duser. */
+let lenis: Lenis | null = null;
+
+/**
+ * Sahne gostergesi (SceneNav) buradan scroll eder — kendi scroll motorunu
+ * kurmasin, tek motor Lenis kalsin. Lenis yokken native scrollIntoView'a duser:
+ * reduced-motion'da aninda, dokunmatikte tarayicinin kendi yumusak scroll'u.
+ */
+export function scrollToScene(el: HTMLElement) {
+  if (lenis) {
+    lenis.scrollTo(el, { duration: 1.1 });
+    return;
+  }
+  el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+}
+
 if (!prefersReduced && !isTouch) {
-  const lenis = new Lenis({
-    // TEMPERLENMİŞ TAKİP: sabit süre yerine üstel interpolasyon (lerp). Sert bir
-    // touchpad savuruşu hedefi uzağa taşısa bile scroll oraya YUMUŞAK yaklaşır;
-    // ara kareler atlanmaz → pinli sahnedeki adımlar/alt-durumlar sırayla akar,
-    // sıçrama olmaz. Düşük lerp = daha uzun, daha sakin takip.
-    lerp: 0.06,
+  // Yerel const: raf closure'i null-kontrolsuz okusun (modul degiskeni daralmaz).
+  const instance = new Lenis({
+    // KONTROLLÜ AKIŞ: üstel interpolasyon (lerp). Girdi ne olursa olsun hedefe
+    // sabit-yumuşak hızda yaklaşılır → tek tık da sert savuruş da benzer,
+    // kontrollü bir mesafe akar; mouse DPI / touchpad hassasiyeti farkı sönümlenir.
+    // Düşük lerp = daha uzun, daha sakin takip. İlerlemeyi bloklamaz: her aşağı
+    // hamle hedefi aşağı taşır, ekran oraya akar.
+    lerp: 0.075,
     smoothWheel: true,
-    // Tek savuruşun taşıdığı mesafeyi biraz kıs → alt-durum atlama riski azalır.
+    // Tek savuruşun taşıdığı mesafeyi hafifçe kıs → yüksek-DPI mouse'ta dev sıçrama yok.
     wheelMultiplier: 0.9,
     // Touch'a dokunma: momentum'u tarayıcıya bırak.
     syncTouch: false,
     touchMultiplier: 0,
   });
-
-  // Snap noktaları = sahne BAŞLARI (bölüm üstü). Pin içinde nokta YOK → scrub
-  // aralığında kullanıcı serbest; çekim yalnız sahne sınırında hissedilir.
-  // proximity + ~%40 viewport eşiği: sahne sınırının yakınında durursan nazikçe
-  // çeker (tek hamlede sonraki sahne başına oturur); sınırdan uzakta —yani pinli
-  // scrub'ın ortasında— hiç dokunmaz. mandatory DEĞİL.
-  const snap = new Snap(lenis, {
-    type: 'proximity',
-    distanceThreshold: '40%',
-    duration: 0.9,
-    debounce: 280,
-  });
-  // Sahne 8 snap noktası listesine GİRMEZ: uzun, okunan ve etkileşimli (demo
-  // formu) bir sahne; snap hedefi olunca kullanıcı içinde dururken sayfa
-  // kendiliğinden aşağı çekiyordu. Snap yalnız pinli sinematik sahneler (1-7).
-  const sections = Array.from(
-    document.querySelectorAll<HTMLElement>('main > section:not(.scene8)'),
-  );
-  snap.addElements(sections, { align: ['start'] });
+  lenis = instance;
 
   let rafId = 0;
   function raf(time: number) {
-    lenis.raf(time);
+    instance.raf(time);
     rafId = requestAnimationFrame(raf);
   }
   rafId = requestAnimationFrame(raf);

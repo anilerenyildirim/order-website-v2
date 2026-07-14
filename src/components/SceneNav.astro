@@ -1,0 +1,162 @@
+---
+// SceneNav — sag kenarda dikey sahne gostergesi (8 dot, foto-galeri deseni).
+//
+// Aktif dot: hafifce buyur (1.4x) + var(--accent)'e boyanir → sahnenin ortam
+// rengi neyse (Sahne 1 yesil, Sahne 6 altin, gerisi kirmizi) dot da onu alir.
+// EKSTRA renk mantigi YOK: --accent morph'u gostergeye scroll.css'te baglandi
+// (.snav, --stage + --scene6 timeline'lari) → ortamla ayni karede doner.
+//
+// Aktif-index icin minik IntersectionObserver: viewport ORTASINDAN gecen bolum
+// aktif sayilir (rootMargin -50%/-50% → sadece merkez cizgisi dinlenir). Saf CSS
+// ile her sahneye ayri timeline baglamak yerine bu; animasyon motoruna karismaz,
+// yalnizca .is-on sinifini taşir. Gecisler CSS transition (transform/opacity/renk).
+//
+// Tiklama: tek scroll motoru Lenis → scripts/lenis.ts'teki scrollToScene().
+const scenes = [
+  { n: 1, t: 'Mesajlaşma' },
+  { n: 2, t: 'Randevular' },
+  { n: 3, t: 'Sektörler' },
+  { n: 4, t: 'Rezervasyon' },
+  { n: 5, t: 'Düzen' },
+  { n: 6, t: 'Muhasebe' },
+  { n: 7, t: 'Kontrol sizde' },
+  { n: 8, t: 'Başlayın' },
+];
+---
+
+<nav class="snav" id="sceneNav" aria-label="Sahne göstergesi">
+  <ul class="snav__list">
+    {
+      scenes.map((s) => (
+        <li>
+          <button
+            class="snav__dot"
+            type="button"
+            data-scene={s.n}
+            aria-label={`Sahne ${s.n}: ${s.t}`}
+          >
+            <i class="snav__pip" aria-hidden="true" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  import { scrollToScene } from '../scripts/lenis.ts';
+
+  const nav = document.getElementById('sceneNav');
+  // Sahne bolumleri = main'in dogrudan section cocuklari (8 sahne, sirayla).
+  // NOT: Astro bilesen <script>'lerini main icinde birakiyor; :nth-child/:last-child
+  // gibi konum secicileri kullanma — <script> de cocuk sayilir. section'lar guvenli.
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>('main > section'),
+  );
+  const dots = nav
+    ? Array.from(nav.querySelectorAll<HTMLButtonElement>('.snav__dot'))
+    : [];
+
+  if (nav && dots.length && sections.length === dots.length) {
+    const setActive = (i: number) => {
+      dots.forEach((d, di) => {
+        const on = di === i;
+        d.classList.toggle('is-on', on);
+        // Ekran okuyucu/klavye icin: hangi sahnedeyiz.
+        d.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+    };
+    setActive(0);
+
+    // Viewport ORTASINDAN gecen bolum aktif. rootMargin ust/alt -50% → root
+    // yalnizca 1px'lik merkez seridi; oraya degen tek bolum olur.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            setActive(sections.indexOf(e.target as HTMLElement));
+          }
+        }
+      },
+      { rootMargin: '-50% 0px -50% 0px', threshold: 0 },
+    );
+    sections.forEach((s) => io.observe(s));
+
+    dots.forEach((d, i) => {
+      d.addEventListener('click', () => scrollToScene(sections[i]));
+    });
+  }
+</script>
+
+<style>
+  .snav {
+    position: fixed;
+    right: clamp(0.85rem, 1.8vw, 1.6rem);
+    top: 50%;
+    transform: translateY(-50%);
+    /* grain z-index: 2 → gosterge onun ustunde (ScrollCue ile ayni katman) */
+    z-index: 3;
+  }
+  .snav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  /* Dokunma hedefi buton (>=24px) ama gorunen pip kucuk → sinematik bosluk bozulmaz */
+  .snav__dot {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 50%;
+  }
+  .snav__pip {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    /* Pasif: notr kirik-beyaz, dusuk opaklik. Aktif olan canlanir. */
+    background: var(--text-strong);
+    opacity: 0.28;
+    transform: scale(1);
+    transition:
+      transform 0.45s var(--ease-soft),
+      opacity 0.45s var(--ease-soft),
+      background-color 0.45s var(--ease-soft);
+    will-change: transform, opacity;
+  }
+  .snav__dot:hover .snav__pip {
+    opacity: 0.55;
+  }
+  /* Aktif: hafifce buyur + ortam rengini al (--accent, scroll.css'te morph eder) */
+  .snav__dot.is-on .snav__pip {
+    background: var(--accent);
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  .snav__dot:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(from var(--accent) r g b / 0.55);
+  }
+
+  /* MOBIL: gizli — dar ekranda sag dikey UI icerige biner (istenen varsayilan). */
+  @media (max-width: 899px) {
+    .snav {
+      display: none;
+    }
+  }
+
+  /* reduced-motion: gecis yok, aktif dot yine net belli (buyume + renk aninda) */
+  @media (prefers-reduced-motion: reduce) {
+    .snav__pip {
+      transition: none;
+    }
+  }
+</style>
