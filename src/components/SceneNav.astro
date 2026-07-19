@@ -48,10 +48,12 @@ const scenes = [
 
   const nav = document.getElementById('sceneNav');
   // Sahne bolumleri = main'in dogrudan section cocuklari (8 sahne, sirayla).
+  // Hero NUMARALI bir sahne degil (dot'u yok) → :not(.hero-scroll) ile disarida
+  // birakilir; boylece dot sayisi (8) bolum sayisiyla eslesmeye devam eder.
   // NOT: Astro bilesen <script>'lerini main icinde birakiyor; :nth-child/:last-child
   // gibi konum secicileri kullanma — <script> de cocuk sayilir. section'lar guvenli.
   const sections = Array.from(
-    document.querySelectorAll<HTMLElement>('main > section'),
+    document.querySelectorAll<HTMLElement>('main > section:not(.hero-scroll)'),
   );
   const dots = nav
     ? Array.from(nav.querySelectorAll<HTMLButtonElement>('.snav__dot'))

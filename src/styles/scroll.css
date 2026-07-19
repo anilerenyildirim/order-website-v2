@@ -4,6 +4,14 @@
    başlık crossfade ve --accent morph hepsi ondan okur → kusursuz senkron.
    ============================================================= */
 
+/* Hero (Sahne 0) kendi zaman çizgisini yayınlar: içerik pin penceresinde
+   yukarı süzülüp söner, bittiği an Sahne 1 pinlenir → dikişsiz devir.
+   Yalnız bölüm içinden okunur, timeline-scope gerekmez. */
+.hero-scroll {
+  view-timeline-name: --hero;
+  view-timeline-axis: block;
+}
+
 /* Tall bölüm kendi view-timeline'ını yayınlar; içindeki .stage sticky
    pinlenir. html'deki timeline-scope: --stage sayesinde <body> de okur. */
 .stage-scroll {
@@ -64,6 +72,18 @@
 .reveal[data-d='5'] {
   animation-delay: 0.58s;
 }
+.reveal[data-d='6'] {
+  animation-delay: 0.76s;
+}
+
+/* Açılış perdesi (Intro) ekrandayken hero reveal'ları BEKLER — yoksa stagger
+   perdenin arkasında oynar ve perde kalktığında hero cansız/statik açılır.
+   Perde yukarı wipe'a başlarken html'den .is-intro-hold kalkar → aynı anda
+   hero süzülerek gelir (devir hissi). Sınıf <head>'deki satır-içi script'te
+   basılır (ilk boyamadan önce, FOUC yok). */
+html.is-intro-hold:not(.is-intro-go) .reveal {
+  animation-play-state: paused;
+}
 
 /* ---- Scroll-driven crossfade + accent morph ----
    Yalnız native scroll-timeline destekleniyorsa. */
@@ -98,29 +118,63 @@
       transform: scale(1);
     }
   }
-  @keyframes head-hero {
+  /* Hero çıkışı. EKSEN `exit`: hero bölümü (tam bir ekran) yukarı doğru
+     ekrandan çıkarken akar ve %100'de Sahne 1 TAM O KAREDE pinlenir → boot
+     ekranı devralır, arada ölü bir geçiş kalmaz.
+     İlk üçte bir tam okunur DURUR (kullanıcı ilk kıpırtıda yazıyı kaybetmesin),
+     sonra süzülerek söner. Sayfa zaten yukarı kayıyor; translateY ölçülü. */
+  @keyframes hero-out {
     0%,
-    6% {
+    32% {
       opacity: 1;
       transform: translateY(0);
     }
-    14%,
     100% {
       opacity: 0;
-      transform: translateY(-14px);
+      transform: translateY(-26px);
     }
   }
+  /* Sahne 1 basligi: KAP yalnizca opaklik yapar, hareketi katmanlar (eyebrow →
+     baslik → altyazi) kendi ustlenir → digerleriyle ayni stagger imzasi. */
+  /* Baslik, sahne PINLENIR PINLENMEZ yazilmaya baslar (%0'dan). Once %6'da
+     basliyordu: Hero'dan devralinan ilk ~100px boyunca sol sutun bombos
+     kaliyor, sahne yarim bir ekranla aciliyordu. Artik boot ekrani sagda
+     dururken metin solda katman katman yerine oturuyor; boot→WhatsApp
+     crossfade'i (%6-14) ve mesaj scrub'i (%14+) AYNEN korundu. */
   @keyframes head-wa {
-    0%,
-    6% {
+    0% {
+      opacity: 0;
+    }
+    8%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes head-wa-layer {
+    from {
       opacity: 0;
       transform: translateY(16px);
     }
-    14%,
-    100% {
+    to {
       opacity: 1;
       transform: translateY(0);
     }
+  }
+  /* Sinif adi yerine konum: Sahne 1 basligindaki uc katman sirayla suzulur. */
+  .heading--wa > * {
+    animation-name: head-wa-layer;
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-soft);
+    animation-timeline: --stage;
+  }
+  .heading--wa > :nth-child(1) {
+    animation-range: contain 0% contain 9%;
+  }
+  .heading--wa > :nth-child(2) {
+    animation-range: contain 2.5% contain 11.5%;
+  }
+  .heading--wa > :nth-child(3) {
+    animation-range: contain 5% contain 14%;
   }
   /* Ortam ışığı: kırmızı → yeşil → kırmızı. Kırmızı, Hero dilimi boyunca
      (%0-6) TAM tutulur; kehribar ara ton yalnızca %6-14 crossfade'inde
@@ -183,10 +237,10 @@
     animation-timeline: --stage;
     animation-range: contain 0% contain 100%;
   }
-  .heading--hero {
-    animation: head-hero both;
-    animation-timeline: --stage;
-    animation-range: contain 0% contain 100%;
+  .hero-inner {
+    animation: hero-out both;
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 100%;
   }
   .heading--wa {
     animation: head-wa both;
@@ -391,6 +445,10 @@
 
 /* ---- Fallback: scroll-timeline YOK → statik, okunur düzen ---- */
 @supports not (animation-timeline: view()) {
+  .hero-pin {
+    min-height: auto;
+    padding-block: clamp(4rem, 12vh, 8rem);
+  }
   .stage-scroll {
     min-height: 0;
   }
@@ -451,9 +509,29 @@
   .snav,
   .screen--boot,
   .screen--wa,
-  .heading--hero,
+  .hero-inner,
   .heading--wa {
     animation: none !important;
+  }
+  /* Sahne giris reveal'lari: statik, icerik tam okunur (scenes.css sc-rise /
+     sc-surface-in + Sahne 1 katmanlari). */
+  .heading--wa > *,
+  .scene-grid__surface,
+  .scene-eyebrow,
+  .scene-title,
+  .scene-sub {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Hero: pin ve çıkış animasyonu yok, statik ve tam okunur */
+  .hero-pin {
+    min-height: auto;
+    padding-block: clamp(4rem, 12vh, 8rem);
+  }
+  .hero-inner {
+    opacity: 1 !important;
+    transform: none !important;
   }
   /* Ortam ışığı: yalnız kırmızı katman, statik */
   .amb__l {

@@ -175,6 +175,13 @@
   view-timeline-name: --scene7;
   view-timeline-axis: block;
 }
+/* Sahne 8 pinli DEGIL (normal akis) ama giris reveal'i icin kendi zaman
+   cizgisini yayinlar → kapanis da diger sahnelerle ayni ritimle acilir. */
+.scene8 {
+  position: relative;
+  view-timeline-name: --scene8;
+  view-timeline-axis: block;
+}
 @media (max-width: 899px) {
   /* mobilde uzun pin "takıldı" hissi verir → kısa pin */
   .scene3-scroll {
@@ -198,6 +205,98 @@
    Scroll-driven mekanik — yalnız native scroll-timeline destekleniyorsa
    ============================================================= */
 @supports (animation-timeline: view()) {
+  /* =============================================================
+     SAHNE GIRIS REVEAL'I — tek imza hareket, tum sahnelerde AYNI
+     =============================================================
+     Katmanli stagger: yuzey → eyebrow → baslik → altyazi. Hepsi ayni ritim,
+     ayni easing (--ease-soft), yalnizca transform/opacity (compositor).
+
+     EKSEN NEDEN `cover` + VIEWPORT BIRIMI:
+     Reveal bir PIN koreografisi degil, sahne YAKLASIRKEN oynayan bir giristir →
+     ekseni `cover`. Ama yuzde kullanilamaz: `cover 100%` bolum yuksekligine
+     baglidir (Sahne 4 = 460vh, Sahne 5 = 170vh) → ayni yuzde her sahnede baska
+     bir ana denk gelir ve "tutarli imza" bozulurdu. Uzunluk (vh) kullaninca
+     pencere her sahnede BIREBIR ayni: cover 0 = bolumun ust kenari viewport'un
+     altina degdigi an, cover 100vh = bolum ust kenari viewport tepesinde, yani
+     pin tam oturdugu an. Tum reveal'lar 100vh'den ONCE biter → sahne yerine
+     otururken icerik coktan yerlesmis olur.
+
+     PING-PONG: scroll-driven animasyon dogasi geregi scrub'dir; geri
+     kaydirinca reveal yumusakca geri sarar (istenen "yumusak geri"; ani
+     zipla-geri-oyna yok). */
+  @keyframes sc-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* Yuzey: hafif olcek + suzulme → "ekran yerine oturuyor" hissi */
+  @keyframes sc-surface-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .scene-grid__surface,
+  .scene-eyebrow,
+  .scene-title,
+  .scene-sub {
+    animation-name: sc-rise;
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-soft);
+  }
+  .scene-grid__surface {
+    animation-name: sc-surface-in;
+  }
+
+  /* Stagger — dort katman, ~9vh arayla; hepsi 100vh'den once biter. */
+  .scene-grid__surface {
+    animation-range: cover 15vh cover 78vh;
+  }
+  .scene-eyebrow {
+    animation-range: cover 24vh cover 82vh;
+  }
+  .scene-title {
+    animation-range: cover 33vh cover 90vh;
+  }
+  .scene-sub {
+    animation-range: cover 42vh cover 98vh;
+  }
+
+  /* Her sahne kendi zaman cizgisini besler (isimler bolumlerde yayinlaniyor).
+     Sahne 1 (--stage) HARIC: onun girisi boot→WhatsApp crossfade'i, asagida
+     ayrica ele aliniyor. */
+  .scene2-scroll :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene2;
+  }
+  .scene3-scroll :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene3;
+  }
+  .scene4-scroll :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene4;
+  }
+  .scene5-scroll :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene5;
+  }
+  .scene6-scroll :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene6;
+  }
+  .scene7-scroll :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene7;
+  }
+  .scene8 :is(.scene-grid__surface, .scene-eyebrow, .scene-title, .scene-sub) {
+    animation-timeline: --scene8;
+  }
+
   /* ---- EKSEN: sahne koreografisi PIN PENCERESİNDE akar ----
      `contain 0%..100%` = özne (tall bölüm) scrollport'u tam kapladığı aralık →
      .scene-pin'in sticky pinli olduğu pencerenin BİREBİR aynısı (Hero/--stage

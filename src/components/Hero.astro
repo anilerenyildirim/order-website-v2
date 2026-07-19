@@ -1,91 +1,79 @@
 ---
-import ScreenSurface from './ScreenSurface.astro';
-import BootScreen from './screens/BootScreen.astro';
-import WhatsAppScreen from './screens/WhatsAppScreen.astro';
-
-// Hero + Boot (Sahne 0→1). Yüzey sabit çapa; başlıklar ve yüzeyin içi
-// tek --stage zaman çizgisiyle crossfade eder.
+// Hero (Sahne 0) — TEK SUTUN, ORTALI. Cihaz/ekran yuzeyi buradan kaldirildi;
+// ekran gostericisi artik Sahne 1'de (boot → WhatsApp) beliriyor.
+//
+// Intro perdesi kalkinca hero icerigi kademeli suzulur (.reveal; perde acikken
+// duraklatilir → scroll.css). Ilk scroll'da icerik yukari cikip soner ve Sahne
+// 1'in boot ekranina devreder (--hero zaman cizgisi, scroll.css hero-out).
 ---
 
-<section class="stage-scroll">
-  <div class="stage">
-    <div class="stage__grid">
-      <div class="stage__col-text">
-        <div class="headings">
-          <!-- Sahne 0: Hero başlığı -->
-          <div class="heading heading--hero">
-            <p class="eyebrow reveal" data-d="1">
-              <span class="eyebrow__tick"></span>ORDER
-            </p>
-            <h1 class="hero-title">
-              <span class="reveal" data-d="2">Modern işletmeler için</span>
-              <span class="reveal hero-title__accent" data-d="3">
-                Müşteri Takip Sistemi.
-              </span>
-            </h1>
-            <p class="hero-sub reveal" data-d="4">
-              Randevu, müşteri ve tahsilat — hepsi tek, sakin bir yerde.
-              İşletmeniz nefes alsın.
-            </p>
-            <div class="hero-cta reveal" data-d="5">
-              <a class="btn btn--primary" href="#demo">Demoyu görün</a>
-              <a class="btn btn--ghost" href="#nasil">Nasıl çalışır?</a>
-            </div>
-          </div>
-
-          <!-- Sahne 1: WhatsApp başlığı -->
-          <div class="heading heading--wa">
-            <p class="eyebrow eyebrow--ctx">
-              <span class="eyebrow__tick eyebrow__tick--ctx"></span>SAHNE 01 · MESAJLAŞMA
-            </p>
-            <h2 class="hero-title hero-title--sm">
-              İşletmenizin en büyük yükünü üstleniyoruz:
-              <span class="hero-title__accent">Randevu.</span>
-            </h2>
-            <p class="hero-sub">
-              Müşteri "randevu" yazsın — link, onay ve hatırlatma WhatsApp'ta
-              otomatik. Siz işinize bakın.
-            </p>
-          </div>
-        </div>
+<section class="hero-scroll">
+  <div class="hero-pin">
+    <div class="hero-inner">
+      <p class="eyebrow reveal" data-d="1">
+        <span class="eyebrow__tick"></span>ORDER
+      </p>
+      <h1 class="hero-title">
+        <span class="reveal" data-d="2">Modern işletmeler için</span>
+        <span class="reveal hero-title__accent" data-d="3">
+          Müşteri Takip Sistemi.
+        </span>
+      </h1>
+      <p class="hero-sub reveal" data-d="4">
+        Randevu, müşteri ve tahsilat — hepsi tek, sakin bir yerde. İşletmeniz
+        nefes alsın.
+      </p>
+      <div class="hero-cta reveal" data-d="5">
+        <a class="btn btn--primary" href="#demo">Demoyu görün</a>
+        <a class="btn btn--ghost" href="#nasil">Nasıl çalışır?</a>
       </div>
 
-      <div class="stage__col-surface">
-        <ScreenSurface>
-          <BootScreen />
-          <WhatsAppScreen />
-        </ScreenSurface>
-      </div>
+      <!-- Ilk scroll davetiyesi. Sayfa altindaki sabit ScrollCue'dan AYRI:
+           o viewport dibinde durur, bu hero blogunun icinde akar. -->
+      <p class="hero-invite reveal" data-d="6">
+        Tura başlamak için kaydırın.
+        <svg
+          class="hero-invite__chev"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5.5 9 12 15.5 18.5 9" />
+        </svg>
+      </p>
     </div>
   </div>
 </section>
 
 <style>
-  .stage__grid {
-    width: min(1180px, 100% - 2.5rem);
-    margin-inline: auto;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: clamp(1.5rem, 4vh, 2.5rem);
+  /* Bolum TAM bir ekran. Pin YOK — ve bu bilincli: cikis animasyonu `exit`
+     ekseninde akiyor (scroll.css), yani hero'nun ekrandan cikisi ile Sahne 1'in
+     pinlenmesi AYNI kareye denk geliyor. Pinli/uzun bir hero'da (denendi: 145dvh)
+     hero %405'te sonuyor ama Sahne 1 ancak %1305'te pinleniyor → arada bir tam
+     ekranlik "olu" gecis kaliyordu. Boyle dikissiz ve bosa scroll yok. */
+  .hero-scroll {
+    position: relative;
+  }
+  .hero-pin {
+    min-height: 100dvh;
+    display: flex;
     align-items: center;
+    justify-content: center;
   }
 
-  /* Başlık crossfade katmanı — absolute stack, CLS'i önlemek için min-height */
-  .headings {
-    position: relative;
-    min-height: clamp(15rem, 34vh, 20rem);
-  }
-  .heading {
-    position: absolute;
-    inset: 0;
+  .hero-inner {
+    width: min(52rem, 100% - 2.5rem);
+    margin-inline: auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    text-align: center;
     gap: 1.15rem;
     will-change: transform, opacity;
-  }
-  .heading--wa {
-    opacity: 0; /* başlangıçta gizli (scroll ile gelir) */
   }
 
   .eyebrow {
@@ -102,16 +90,13 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 2px;
-    background: var(--accent); /* tek marka vurgusu, ortamla morph */
-  }
-  .eyebrow__tick--ctx {
-    background: var(--ctx-green);
+    background: var(--accent);
   }
 
   .hero-title {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2.1rem, 5.4vw, 4.1rem);
+    font-size: clamp(2.3rem, 6vw, 4.4rem);
     line-height: 1.02;
     letter-spacing: -0.025em;
     color: var(--text-strong);
@@ -121,14 +106,8 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
   .hero-title span {
     display: block;
   }
-  .hero-title--sm {
-    font-size: clamp(1.9rem, 4.4vw, 3rem);
-    line-height: 1.08;
-  }
-  .hero-title--sm span {
-    display: inline;
-  }
-  /* accent SATIR değil; ince alt-vurgu çizgisi (altın glint değil, kırmızı) */
+  /* accent SATIR degil; ince alt-vurgu cizgisi. Ortali duzende cizgi de metin
+     genisligiyle hizali olsun diye inline-block. */
   .hero-title__accent {
     position: relative;
     color: var(--text-strong);
@@ -136,17 +115,17 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
   .hero-title__accent::after {
     content: '';
     position: absolute;
-    left: 0;
+    left: 50%;
+    translate: -50% 0;
     bottom: 0.06em;
-    width: 100%;
+    width: min(100%, 13em);
     height: 0.06em;
     background: color-mix(in srgb, var(--accent) 85%, transparent);
     border-radius: 2px;
-    transform: scaleX(0.999);
   }
 
   .hero-sub {
-    max-width: 42ch;
+    max-width: 46ch;
     color: var(--muted);
     font-size: clamp(1rem, 1.1vw + 0.6rem, 1.15rem);
     line-height: 1.6;
@@ -155,6 +134,7 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
   .hero-cta {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.75rem;
     margin-top: 0.35rem;
   }
@@ -191,53 +171,37 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
     border-color: color-mix(in srgb, var(--text) 30%, transparent);
   }
 
-  /* Grid/flex blowout'u önle: uzun başlık track'e sığsın, sarsın */
-  .stage__col-text,
-  .stage__col-surface {
-    min-width: 0;
+  .hero-invite {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: clamp(1.75rem, 5vh, 3.25rem);
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    opacity: 0.75;
   }
-  .stage__col-surface {
-    display: flex;
-    justify-content: center;
+  .hero-invite__chev {
+    width: 1rem;
+    height: 1rem;
+    /* Cok hafif salinim — sabit ScrollCue'dan daha sakin, dikkat calmaz */
+    animation: hero-chev 2.8s var(--ease-inout) infinite;
+    will-change: transform;
   }
-  :global(.stage__col-surface .surface) {
-    max-width: 380px;
-  }
-
-  /* --- Masaüstü: iki sütun --- */
-  @media (min-width: 900px) {
-    .stage__grid {
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: clamp(2rem, 5vw, 5rem);
+  @keyframes hero-chev {
+    0%,
+    100% {
+      transform: translateY(-1px);
     }
-    .stage__col-text {
-      order: 1;
-    }
-    .stage__col-surface {
-      order: 2;
-      justify-content: flex-end;
-    }
-    :global(.stage__col-surface .surface) {
-      max-width: 400px;
+    50% {
+      transform: translateY(2px);
     }
   }
 
-  /* --- Mobil: tek sütun, yüzey üstte, başlık altta --- */
-  @media (max-width: 899px) {
-    .stage__col-surface {
-      order: 1;
-    }
-    .stage__col-text {
-      order: 2;
-    }
-    :global(.stage__col-surface .surface) {
-      max-width: min(340px, 82vw);
-    }
-    .headings {
-      min-height: clamp(13rem, 40vh, 17rem);
-    }
-    .heading {
-      justify-content: flex-start;
+  @media (prefers-reduced-motion: reduce) {
+    .hero-invite__chev {
+      animation: none;
+      transform: none;
     }
   }
 </style>

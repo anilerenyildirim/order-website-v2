@@ -13,6 +13,7 @@ import '../styles/scenes.css';
 // Lenis CSS (html.lenis sınıfları için).
 import 'lenis/dist/lenis.css';
 
+import Intro from '../components/Intro.astro';
 import ScrollCue from '../components/ScrollCue.astro';
 import SceneNav from '../components/SceneNav.astro';
 
@@ -36,6 +37,34 @@ const {
     <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <!-- Acilis perdesi karari ILK BOYAMADAN ONCE verilir: satir-ici, bloklayan,
+         minik. Boylece ayni oturumda tekrar girildiginde perde bir kare bile
+         gorunmez (FOUC yok) ve hero reveal'lari bosuna duraklatilmaz.
+         Sert emniyet: JS caksa/bloklansa bile 6sn sonra perde kalkar — site
+         hicbir kosulda perdenin arkasinda kilitli kalmaz. -->
+    <script is:inline>
+      (function () {
+        // Derin link (#demo gibi) ile gelindiyse perde HIC acilmaz: kullanici
+        // belirli bir yere gidiyor, onunu bir acilis filmiyle kesmek yanlis
+        // olurdu — ustelik perde kalkinca hero'yu degil o bolumu bulurdu.
+        if (location.hash) return;
+        try {
+          if (sessionStorage.getItem('order:intro')) return;
+          sessionStorage.setItem('order:intro', '1');
+        } catch (e) {
+          /* private mode: perde gosterilir, sorun degil */
+        }
+        var h = document.documentElement;
+        h.classList.add('is-intro', 'is-intro-hold');
+        // Perde HERO'nun uzerine kalksin: tarayici oturum geri-yuklemesiyle
+        // sayfayi ortadan acarsa acilis anlamsizlasirdi. Perde kalkarken
+        // 'auto'ya donuluyor (Intro.astro).
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        setTimeout(function () {
+          h.classList.remove('is-intro', 'is-intro-hold');
+        }, 6000);
+      })();
+    </script>
   </head>
   <body>
     <!-- Ortam ışığı: sabit renkli katmanlar, aralarında opacity crossfade -->
@@ -49,6 +78,8 @@ const {
     </div>
     <!-- Dither/film-grain: banding kırıcı, full-bleed sabit, animasyonsuz -->
     <div class="grain" aria-hidden="true"></div>
+    <!-- Açılış perdesi (yalnız ilk ziyaret; hero'ya wipe ile devreder) -->
+    <Intro />
     <!-- Aşağı-kaydır belirteci (idle'da belirir, sayfa sonunda gizli) -->
     <ScrollCue />
     <!-- Sahne göstergesi (sağ dikey, 8 dot; masaüstü) -->

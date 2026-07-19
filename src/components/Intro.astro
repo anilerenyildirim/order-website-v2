@@ -1,0 +1,317 @@
+---
+// Intro — acilis perdesi. "Yukleniyor" ekrani DEGIL: hero'ya AKAN tek hareket.
+// ORDER wordmark harf harf belirir → altina altin hairline soldan saga cizilir
+// → perde yukari wipe ile kalkar, hero ayni anda suzulerek devralir.
+//
+// Mekanik:
+// - Perde SADECE ilk ziyarette (sessionStorage). Isaret <head>'deki satir-ici
+//   script'te, ilk boyamadan ONCE basilir → yenilemede perde hic render edilmez
+//   (FOUC/flash yok). Iki sinif: .is-intro (perde var) + .is-intro-hold (perde
+//   yukarida: scroll kilitli, hero reveal'lari duraklatilmis).
+// - Sayac GERCEK hazir olmaya bagli (fontlar + load); yine de en gec ~1.5sn'de
+//   100'e ulasir ve 3sn'lik sert tavan hicbir seyin akisi kilitlemesine izin vermez.
+// - Atlanabilir: wheel/touch/klavye/tik → wipe aninda tetiklenir.
+// - reduced-motion: harf/blur/wipe yok, perde kisa fade ile kalkar.
+// - LCP: hero arkada tam render; perde yalnizca ustunu ortuyor. position: fixed
+//   → layout'a girmez, CLS'e katkisi sifir.
+const letters = ['O', 'R', 'D', 'E', 'R'];
+---
+
+<div class="intro" id="intro" aria-hidden="true">
+  <!-- Perdenin kendi grain'i: global .grain (z-index 2) perdenin ALTINDA kalir,
+       o yuzden ayni dokuyu burada tekrar seriyoruz (base.css .grain yeniden kullanilir). -->
+  <div class="grain intro__grain"></div>
+
+  <div class="intro__mark">
+    <span class="intro__word">
+      {
+        letters.map((ch, i) => (
+          <span class="intro__l" style={`--i:${i}`}>
+            {ch}
+          </span>
+        ))
+      }
+    </span>
+    <span class="intro__rule"></span>
+  </div>
+
+  <span class="intro__count"><i id="introNum">0</i></span>
+</div>
+
+<script>
+  const html = document.documentElement;
+  const intro = document.getElementById('intro');
+
+  // Perde yoksa (ayni oturumda tekrar ziyaret) hicbir sey yapma.
+  if (intro && html.classList.contains('is-intro-hold')) {
+    const num = document.getElementById('introNum');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Perde en az MIN_MS durur (koreografi tamamlansin), en cok CAP_MS: yavas
+    // bir asset akisi asla kilitlemesin.
+    const MIN_MS = reduced ? 220 : 1750;
+    const CAP_MS = reduced ? 400 : 3000;
+    const COUNT_MS = 1500;
+
+    // Perde hero'nun uzerine kalkmali: sayfa herhangi bir sebeple asagida
+    // acildiysa (oturum geri-yuklemesi vb.) basa al.
+    if (window.scrollY !== 0) window.scrollTo(0, 0);
+
+    const t0 = performance.now();
+    let ready = false;
+    let done = false;
+
+    // GERCEK hazir olma: fontlar yerinde + kritik yukleme bitti.
+    Promise.all([
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((r) => window.addEventListener('load', r, { once: true })),
+    ]).then(() => {
+      ready = true;
+    });
+
+    const SKIP = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const skip = () => finish();
+
+    function finish() {
+      if (done) return;
+      done = true;
+      SKIP.forEach((t) => window.removeEventListener(t, skip));
+
+      // .is-intro-go → hero reveal'lari SIMDI baslar (perde kalkarken hero
+      // suzulerek gelir; devir hissi burada dogar).
+      // Scroll kilidi (.is-intro-hold) ise wipe BITENE KADAR durur. Sebep:
+      // atlama tetikleyicisi cogu zaman bir scroll girdisidir (space/wheel);
+      // kilidi burada acarsak AYNI olayin varsayilan davranisi devreye girip
+      // sayfayi ~800px asagi savuruyor ve kullanici perdenin ardindan hero'yu
+      // hic gormeden Sahne 1'e dusuyordu. Kilit wipe boyunca kalinca o girdi
+      // yutulur; wipe ~0.7sn, kullanici zaten perdenin kalkisini izliyor.
+      html.classList.add('is-intro-go');
+      intro!.classList.add('is-out');
+      // Normal tarayici davranisina don (bundan sonraki gezinme/yenilemede
+      // konum geri yuklensin).
+      if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+
+      const cleanup = () => {
+        intro!.remove();
+        // Perde gitti → scroll kilidi de kalkar.
+        html.classList.remove('is-intro', 'is-intro-hold', 'is-intro-go');
+      };
+      // transitionend KABARIR: perdenin icindeki wordmark'in 0.34sn'lik opacity
+      // gecisi de bu dinleyiciyi tetikliyordu → perde 0.72sn'lik wipe'in daha
+      // 354ms'sinde DOM'dan siliniyor, yani yukari cikisi yarida kesilip
+      // aniden yok oluyordu (olculdu). Bu yuzden yalnizca perdenin KENDI
+      // gecisi kabul ediliyor.
+      intro!.addEventListener('transitionend', (e) => {
+        if (e.target !== intro) return;
+        cleanup();
+      });
+      // transitionend gelmezse (sekme gizli vb.) yine de temizle.
+      window.setTimeout(cleanup, 1400);
+    }
+
+    SKIP.forEach((t) => window.addEventListener(t, skip, { passive: true }));
+
+    if (reduced) {
+      // Sayac animasyonu yok: son deger statik.
+      if (num) num.textContent = '100';
+      window.setTimeout(finish, MIN_MS);
+    } else {
+      const tick = (now: number) => {
+        if (done) return;
+        const e = now - t0;
+        if (num) {
+          // Hazir degilsek 99'da bekler → sayi "bitti" demeden bitmis gorunmez.
+          const p = Math.min(e / COUNT_MS, ready ? 1 : 0.99);
+          num.textContent = String(Math.round(p * 100));
+        }
+        if (e >= CAP_MS || (e >= MIN_MS && ready)) {
+          finish();
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+</script>
+
+<style>
+  /* Perde varsayilan olarak YOK; yalnizca ilk ziyarette <head> script'i
+     .is-intro basinca render edilir. */
+  .intro {
+    display: none;
+  }
+  :global(html.is-intro) .intro {
+    display: block;
+    position: fixed;
+    inset: 0;
+    /* grain 2, ScrollCue/SceneNav 3 → perde hepsinin ustunde */
+    z-index: 50;
+    /* Perde HER ZAMAN kilitli siyah — token DEGIL, bilincli sabit. var(--bg)
+       kullanilsaydi acik temada krem bir perde olurdu; acilis bir "film
+       baslangici" ve o siyah markanin parcasi. Perdenin ICI bu yuzden kendi
+       koyu sahnesi: metin renkleri de temadan bagimsiz sabit (asagida). */
+    background: #0a0a0b;
+    /* Wipe: yalnizca transform (compositor). */
+    transform: translateY(0);
+    transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1);
+    will-change: transform;
+  }
+  /* YUKARI WIPE — perde kalkar, altindan hero acilir. */
+  :global(html) .intro.is-out {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  .intro__grain {
+    position: absolute;
+    z-index: 0;
+  }
+
+  .intro__mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    z-index: 1;
+  }
+
+  .intro__word {
+    display: flex;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.6rem, 11vw, 5.2rem);
+    letter-spacing: 0.14em;
+    line-height: 1;
+    color: #ffffff; /* perde koyu → tema fark etmeksizin sabit */
+    padding-left: 0.14em; /* letter-spacing optik dengesi */
+  }
+
+  /* HARF HARF: blur + opacity + kucuk yukselme, sirali stagger (~0.36+0.6sn) */
+  .intro__l {
+    display: block;
+    opacity: 0;
+    animation: intro-letter 0.6s var(--ease-soft) both;
+    animation-delay: calc(var(--i) * 0.09s);
+    will-change: transform, opacity, filter;
+  }
+  @keyframes intro-letter {
+    from {
+      opacity: 0;
+      transform: translateY(0.3em);
+      filter: blur(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  /* Wordmark netlesince ALTIN hairline soldan saga cizilir. */
+  .intro__rule {
+    width: clamp(7rem, 26vw, 13rem);
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #c9a227 22%,
+      #c9a227 78%,
+      transparent
+    );
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: intro-rule 0.8s var(--ease-soft) 0.95s both;
+    will-change: transform;
+  }
+  @keyframes intro-rule {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Sag-alt sayac: kucuk, dusuk opaklik, tabular (zipmaz). */
+  .intro__count {
+    position: absolute;
+    right: clamp(1.1rem, 3vw, 2.25rem);
+    bottom: clamp(1.1rem, 3vw, 2.25rem);
+    z-index: 1;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: #f4f3f1; /* kilitli kirik beyaz — perde koyu, tema fark etmez */
+    opacity: 0.34;
+    font-variant-numeric: tabular-nums;
+    animation: intro-count-in 0.5s var(--ease-soft) 0.25s both;
+  }
+  .intro__count i {
+    font-style: normal;
+  }
+  .intro__count::after {
+    content: '%';
+    margin-left: 0.15em;
+    opacity: 0.6;
+  }
+  @keyframes intro-count-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.34;
+    }
+  }
+
+  /* Wipe sirasinda wordmark hafifce kucululup soner → perdeyle birlikte
+     "kayip gitmek" yerine hero'ya DEVREDIYOR hissi verir. */
+  .intro.is-out .intro__mark {
+    opacity: 0;
+    transform: scale(0.94);
+    transition:
+      opacity 0.34s var(--ease-soft),
+      transform 0.52s var(--ease-soft);
+  }
+  .intro.is-out .intro__count {
+    opacity: 0;
+    transition: opacity 0.22s var(--ease-soft);
+  }
+
+  /* reduced-motion: harf harf/blur/wipe YOK — perde kisa fade ile kalkar. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.is-intro) .intro {
+      transition: opacity 0.4s linear;
+    }
+    :global(html) .intro.is-out {
+      transform: none;
+      opacity: 0;
+    }
+    .intro__l,
+    .intro__rule,
+    .intro__count {
+      animation: none;
+      opacity: 1;
+    }
+    .intro__l {
+      filter: none;
+      transform: none;
+    }
+    .intro__rule {
+      transform: scaleX(1);
+    }
+    .intro__count {
+      opacity: 0.34;
+    }
+    .intro.is-out .intro__mark,
+    .intro.is-out .intro__count {
+      transition: none;
+    }
+  }
+</style>
