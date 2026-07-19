@@ -1,0 +1,84 @@
+---
+// /iletisim — Iletisim bilgileri. INDEXLENEBILIR (noindex YOK).
+// Form YOK: demo talebi ana sayfadaki Sahne 8 formundan aliniyor.
+import Doc from '../layouts/Doc.astro';
+
+// Tel numaralari: gorunen bicim + tel:/wa.me icin sade bicim.
+const phones = [
+  { show: '+90 543 817 22 35', tel: '+905438172235', wa: '905438172235' },
+  { show: '+90 546 729 57 48', tel: '+905467295748', wa: '905467295748' },
+];
+
+// Arama sonuclarinda kunye/iletisim olarak cikabilmesi icin yapisal veri.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'ORDER',
+  description: 'Modern işletmeler için müşteri takip sistemi.',
+  url: 'https://cabukrandevu.com/',
+  email: 'cabukrandevu@gmail.com',
+  telephone: phones.map((p) => p.tel),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Büyükçekmece',
+    addressRegion: 'İstanbul',
+    addressCountry: 'TR',
+  },
+};
+---
+
+<Doc
+  title="İletişim — ORDER"
+  description="ORDER ile iletişime geçin: e-posta cabukrandevu@gmail.com, telefon +90 543 817 22 35 ve +90 546 729 57 48. İstanbul / Büyükçekmece."
+  path="/iletisim"
+  eyebrow="İletişim"
+  heading="Bize ulaşın"
+>
+  <div class="doc">
+    <p class="doc__lead">
+      Sorularınız, demo talepleriniz ve iş birlikleri için aşağıdaki kanallardan
+      bize ulaşabilirsiniz. Mesajlarınızı genellikle aynı gün içinde yanıtlıyoruz.
+    </p>
+
+    <h2>İletişim bilgileri</h2>
+    <dl class="doc-dl">
+      <dt>E-posta</dt>
+      <dd><a href="mailto:cabukrandevu@gmail.com">cabukrandevu@gmail.com</a></dd>
+
+      <dt>Telefon</dt>
+      <dd>
+        {phones.map((p, i) => (
+          <>
+            {i > 0 && <br />}
+            <a href={`tel:${p.tel}`}>{p.show}</a>
+            {' · '}
+            <a href={`https://wa.me/${p.wa}`} rel="noopener noreferrer" target="_blank">
+              WhatsApp
+            </a>
+          </>
+        ))}
+      </dd>
+
+      <dt>Adres</dt>
+      <dd>İstanbul / Büyükçekmece</dd>
+    </dl>
+
+    <h2>Demo talebi</h2>
+    <p>
+      Ürünü işletmenizde görmek istiyorsanız, ana sayfadaki kısa formu
+      doldurmanız yeterli — size dönüş yapalım.
+    </p>
+    <p>
+      <a href="/#demo">Ana sayfadaki demo formuna gidin →</a>
+    </p>
+
+    <div class="doc-note">
+      Kişisel verilerinizin nasıl işlendiğini
+      <strong><a href="/kvkk">KVKK Aydınlatma Metni</a></strong> ve
+      <strong><a href="/gizlilik">Gizlilik Politikası</a></strong>
+      sayfalarımızda bulabilirsiniz.
+    </div>
+  </div>
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+</Doc>

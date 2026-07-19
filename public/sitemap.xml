@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Elle tutulan sitemap. YALNIZCA indexlenebilir sayfalar burada:
+  /kvkk, /gizlilik ve /cerez noindex olduklari icin BILINCLI OLARAK yok
+  (noindex bir sayfayi sitemap'e koymak celiskili sinyal verir).
+  Yeni indexlenebilir sayfa eklendiginde buraya da eklenmeli.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://cabukrandevu.com/</loc>
+    <lastmod>2026-07-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://cabukrandevu.com/iletisim</loc>
+    <lastmod>2026-07-19</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>

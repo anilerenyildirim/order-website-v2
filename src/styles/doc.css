@@ -1,0 +1,211 @@
+/* =============================================================
+   doc.css — yasal metin / iletisim sayfalari
+   Ana sayfayla AYNI dil (siyah zemin, kirik beyaz metin, kirmizi accent,
+   ayni tipografi, grain) ama SINEMATIK SCROLL YOK: sade, okunur belge duzeni.
+   Global sinif adlari — sayfa isaretlemesi bunlari dogrudan kullanir
+   (Astro scoped style slot icerigine ulasmaz).
+   ============================================================= */
+
+.doc-page {
+  width: min(72rem, 100% - 2.5rem);
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 4vh, 2.5rem) clamp(2rem, 6vh, 4rem);
+}
+
+/* ---- Ust bar: ORDER -> ana sayfa ---- */
+.doc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1rem, 3vh, 1.75rem);
+  border-bottom: 1px solid var(--hairline);
+}
+.doc-head__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.doc-head__tick {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.doc-head__back {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s var(--ease-soft);
+}
+.doc-head__back:hover {
+  color: var(--text);
+}
+
+/* ---- Baslik blogu ---- */
+.doc-hero {
+  padding-block: clamp(2.5rem, 8vh, 4.5rem) clamp(1.5rem, 4vh, 2.5rem);
+}
+.doc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.doc-eyebrow::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.doc-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--text-strong);
+  text-wrap: balance;
+}
+.doc-updated {
+  margin-top: 1rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* ---- Govde: okunur olcu (~68ch), rahat satir araligi ---- */
+.doc {
+  max-width: 68ch;
+  padding-bottom: clamp(2rem, 6vh, 3.5rem);
+  font-size: clamp(0.98rem, 0.4vw + 0.85rem, 1.06rem);
+  line-height: 1.75;
+  color: var(--text);
+}
+.doc > * + * {
+  margin-top: 1.1rem;
+}
+.doc__lead {
+  font-size: clamp(1.05rem, 0.6vw + 0.9rem, 1.18rem);
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.doc h2 {
+  margin-top: clamp(2.25rem, 5vh, 3rem);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 1.6vw + 0.8rem, 1.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+}
+.doc h3 {
+  margin-top: 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* list-style ve text-decoration ACIKCA geri veriliyor: Tailwind Preflight
+   (base.css'teki @import 'tailwindcss') `ul { list-style: none }` ve
+   `a { text-decoration: inherit }` uyguluyor → madde imleri kayboluyor ve
+   linkler duz metinden ayirt edilemiyordu. Yasal metinde ikisi de sart. */
+.doc ul,
+.doc ol {
+  margin-top: 0.85rem;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.doc ul {
+  list-style: disc;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li {
+  padding-left: 0.25rem;
+}
+.doc li::marker {
+  color: color-mix(in srgb, var(--accent) 70%, var(--muted));
+}
+
+.doc a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.2s var(--ease-soft);
+}
+.doc a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.doc strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* Kunye/iletisim gibi etiket-deger listeleri */
+.doc-dl {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 0.85rem 1.5rem;
+}
+@media (min-width: 640px) {
+  .doc-dl {
+    grid-template-columns: max-content 1fr;
+  }
+}
+.doc-dl dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 0.15rem;
+}
+.doc-dl dd {
+  margin: 0;
+  color: var(--text);
+}
+.doc-dl dd a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+.doc-dl dd a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* Vurgu kutusu — "bu bir hukuki tavsiye degildir" / basvuru yolu gibi notlar */
+.doc-note {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--edge);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.doc-note strong {
+  color: var(--text);
+}

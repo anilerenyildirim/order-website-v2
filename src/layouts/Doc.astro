@@ -1,0 +1,99 @@
+---
+// Doc — yasal metin / iletisim sayfalari icin duzen.
+//
+// Base.astro'dan AYRI olmasinin sebebi: Base sahne motorunu tasiyor (scroll.css,
+// scenes.css, Intro perdesi, ScrollCue, SceneNav dot gostergesi ve Lenis).
+// Belge sayfalarinda bunlarin hicbiri istenmiyor — "sinematik scroll YOK, sade
+// okunur duzen". Yalnizca ortak gorsel dil geliyor: token'lar, taban, ortam
+// isigi ve grain. Lenis de YUKLENMIYOR → bu sayfalarda sifir runtime JS.
+import '@fontsource-variable/geist';
+import '@fontsource-variable/fraunces';
+
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/doc.css';
+
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Route yolu, basinda slash ile: '/kvkk' */
+  path: string;
+  eyebrow: string;
+  heading: string;
+  updated?: string;
+  /** Yasal metinler arama sonuclarinda listelenmesin (linkler yine izlensin). */
+  noindex?: boolean;
+}
+const {
+  title,
+  description,
+  path,
+  eyebrow,
+  heading,
+  updated,
+  noindex = false,
+} = Astro.props;
+
+// Astro.site astro.config.mjs'teki `site` degerinden gelir → mutlak canonical.
+const canonical = new URL(path, Astro.site ?? 'https://cabukrandevu.com').href;
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ORDER" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- Ortam isigi: belge sayfalarinda sabit kirmizi (sahne morph'u yok) -->
+    <div class="amb" aria-hidden="true">
+      <div class="amb__l amb__l--red"></div>
+    </div>
+
+    <div id="app">
+      <div class="doc-page">
+        <header class="doc-head">
+          <a class="doc-head__brand" href="/">
+            <span class="doc-head__tick" aria-hidden="true"></span>ORDER
+          </a>
+          <a class="doc-head__back" href="/">← Ana sayfa</a>
+        </header>
+
+        <div class="doc-hero">
+          <p class="doc-eyebrow">{eyebrow}</p>
+          <h1 class="doc-title">{heading}</h1>
+          {updated && <p class="doc-updated">Son güncelleme: {updated}</p>}
+        </div>
+
+        <main>
+          <slot />
+        </main>
+
+        <Footer />
+      </div>
+    </div>
+
+    <!-- Dither/film-grain: ana sayfayla ayni doku -->
+    <div class="grain" aria-hidden="true"></div>
+  </body>
+</html>

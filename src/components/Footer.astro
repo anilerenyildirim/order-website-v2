@@ -1,0 +1,109 @@
+---
+// Footer — ana sayfa (Sahne 8) ve tum yasal/iletisim sayfalarinda ORTAK.
+// Onceden Scene8.astro icinde gomuluydu ve linkleri olu (href="#") idi;
+// buraya cikarildi ki 5 sayfada da BIREBIR ayni dursun.
+//
+// Baglantilar KOK-GORELI (/kvkk, /#demo ...) — footer her route'ta ayni
+// isaretlemeyi kullandigi icin goreli link kirilirdi.
+const legal = [
+  { href: '/kvkk', t: 'KVKK Aydınlatma Metni' },
+  { href: '/gizlilik', t: 'Gizlilik Politikası' },
+  { href: '/cerez', t: 'Çerez Politikası' },
+];
+---
+
+<footer class="site-foot">
+  <div class="site-foot__top">
+    <span class="site-foot__brand">ORDER</span>
+    <span class="site-foot__c">© 2026 ORDER · Müşteri Takip Sistemi</span>
+  </div>
+
+  <div class="site-foot__cols">
+    <nav class="site-foot__col" aria-label="Yasal">
+      <h2 class="site-foot__h">Yasal</h2>
+      <ul>
+        {legal.map((l) => (
+          <li>
+            <a href={l.href}>{l.t}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav class="site-foot__col" aria-label="İletişim">
+      <h2 class="site-foot__h">İletişim</h2>
+      <ul>
+        <li><a href="/iletisim">İletişim bilgileri</a></li>
+        <li><a href="mailto:cabukrandevu@gmail.com">cabukrandevu@gmail.com</a></li>
+        <li><a href="/#demo">Demo talebi</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-foot {
+    margin-top: clamp(3rem, 8vh, 5rem);
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--edge);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem 2.5rem;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .site-foot__top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .site-foot__brand {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-strong);
+  }
+  .site-foot__c {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .site-foot__cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem 3rem;
+  }
+  .site-foot__h {
+    margin: 0 0 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+  .site-foot__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .site-foot__col a {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s var(--ease-soft);
+  }
+  .site-foot__col a:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 599px) {
+    .site-foot {
+      flex-direction: column;
+    }
+  }
+</style>

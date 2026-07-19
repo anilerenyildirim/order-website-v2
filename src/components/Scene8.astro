@@ -14,6 +14,7 @@
 // timeline'lar ya yok ya baska sahnenin ilerlemesini okur → panelleri ust uste
 // biner / opacity'leri idle crossfade ile kavga ederdi. Bu yuzden statik kopya.
 import ScreenSurface from './ScreenSurface.astro';
+import Footer from './Footer.astro';
 
 // Randevu listesi (Sahne 2 ile ayni kisiler) — yuzeyi bastan sona doldurur.
 const appts = [
@@ -299,15 +300,7 @@ const sektorler = [
     </div>
   </div>
 
-  <footer class="s8-footer">
-    <span class="s8-foot__brand">ORDER</span>
-    <span class="s8-foot__c">© 2026 ORDER · Müşteri Takip Sistemi</span>
-    <nav class="s8-foot__nav">
-      <a href="#demo">Demo</a>
-      <a href="#">Gizlilik</a>
-      <a href="#">İletişim</a>
-    </nav>
-  </footer>
+  <Footer />
 </section>
 
 <script>
@@ -468,39 +461,7 @@ const sektorler = [
     clip-path: polygon(41% 66%, 20% 47%, 13% 55%, 41% 80%, 82% 32%, 74% 26%);
   }
 
-  /* --- Footer --- */
-  .s8-footer {
-    margin-top: clamp(3rem, 8vh, 5rem);
-    padding-top: 1.6rem;
-    border-top: 1px solid var(--edge);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem 1.4rem;
-  }
-  .s8-foot__brand {
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--text-strong);
-  }
-  .s8-foot__c {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin-right: auto;
-  }
-  .s8-foot__nav {
-    display: flex;
-    gap: 1.1rem;
-  }
-  .s8-foot__nav a {
-    font-size: 0.82rem;
-    color: var(--muted);
-    text-decoration: none;
-  }
-  .s8-foot__nav a:hover {
-    color: var(--text);
-  }
+  /* Footer artik ortak bilesen: components/Footer.astro (5 sayfada ayni). */
 
   /* --- IDLE ekran dongusu — 4 TAM ekran ---
      Her ekran .screen (absolute, inset 0) → yuzeyi bastan sona doldurur; ust bar

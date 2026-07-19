@@ -1,0 +1,10 @@
+# ORDER — cabukrandevu.com
+# Sade politika: tum botlara acik (AI botlari dahil, bilincli olarak
+# engellenmiyor). Yasal metinler sayfa duzeyinde noindex ile isaretli;
+# burada ayrica Disallow YOK — sayfanin taranip noindex etiketinin
+# gorulebilmesi gerekir (Disallow etiketi gormeyi engeller).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://cabukrandevu.com/sitemap.xml
