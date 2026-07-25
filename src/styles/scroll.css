@@ -443,51 +443,107 @@ html.is-intro-hold:not(.is-intro-go) .reveal {
   }
 }
 
-/* ---- Fallback: scroll-timeline YOK → statik, okunur düzen ---- */
+/* =============================================================
+   DEGRADE — "statik akış": scroll-timeline YOKSA (iOS Safari 26 öncesi,
+   Firefox) tüm pin/scrub koreografisi kapanır ve sayfa üst üste binmeyen,
+   okunur, sıradan bir dikey akışa döner.
+   =============================================================
+   NEDEN !important: bu kuralların ezmesi gereken taban stiller Astro
+   BİLEŞEN <style> bloklarında yaşıyor ve Astro onlara [data-astro-cid-…]
+   ekliyor → özgüllük 0,2,0. Buradaki global sınıf seçicisi 0,1,0 kalır ve
+   KAYBEDER. Regresyonun kök sebebi buydu: fallback dalı devreye giriyor ama
+   kuralların yarısı uygulanmıyordu (ör. .wa-body'nin container-type: size'ı
+   ayakta kalınca yükseklik 0'a çöküyor → Sahne 1'in telefonu bomboş; .wz-body
+   kırpması ayakta kalınca yüzey 110px'e çöküp panelleri başlığın üstüne
+   taşırıyordu). !important bu dalı taban stillerin üstüne çıkarır.
+   Blok tamamen @supports not(...) içinde → masaüstü tarayıcılarda HİÇ
+   değerlendirilmez, mevcut deneyim birebir korunur. */
 @supports not (animation-timeline: view()) {
+  /* ---- 1) Pin kapalı: her sahne normal akışta, kendi yüksekliğinde ---- */
   .hero-pin {
     min-height: auto;
     padding-block: clamp(4rem, 12vh, 8rem);
   }
-  .stage-scroll {
-    min-height: 0;
+  .stage-scroll,
+  .scene2-scroll,
+  .scene3-scroll,
+  .scene4-scroll,
+  .scene5-scroll,
+  .scene6-scroll,
+  .scene7-scroll {
+    min-height: 0 !important;
   }
-  .stage {
-    position: static;
-    height: auto;
+  .stage,
+  .scene-pin {
+    position: static !important;
+    height: auto !important;
     padding-block: clamp(3rem, 10vh, 7rem);
   }
-  .screen--boot {
-    display: none;
-  }
-  .screen--wa {
-    position: relative;
-    opacity: 1;
-  }
+
+  /* ---- 2) Yüzey içeriğine göre büyür ----
+     Sabit en-boy oranı + max-height, pin penceresi için vardı; statik akışta
+     içeriği kırpıyor. Kalkar → yüzey ne kadar içerik varsa o kadar uzar. */
   .surface__stack {
-    max-height: none;
+    aspect-ratio: auto !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  /* Yığın katmanları (boot / WhatsApp / sektör / wizard / s5 / s7 / ledger)
+     absolute crossfade istifinden normal akışa döner → alt alta, sırayla,
+     üst üste BİNMEDEN. Sahne 8 idle döngüsü ZAMAN tabanlı (scroll değil),
+     her tarayıcıda çalışıyor → dokunulmaz. */
+  .surface__stack > .screen:not(.idle-screen) {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  /* Katman içindeki "kırpan pencere"ler: flex: 1 1 auto + overflow: clip
+     (+ bazılarında container-type: size) deseni pin penceresinde doğru, ama
+     yükseklik belirsizleşince 0'a çöküyor. Statik akışta hepsi açılır. */
+  .surface__stack > .screen:not(.idle-screen) > * {
+    position: relative !important;
+    inset: auto !important;
+    flex: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    container-type: normal !important;
+  }
+
+  /* ---- 3) Sahne 1 ---- */
+  .screen--boot {
+    display: none !important; /* boot yalnız crossfade için vardı */
+  }
+  /* Başlık katmanı absolute istiften akışa döner; .headings'in CLS için
+     konan min-height'ı da kalkmalı, yoksa altında koca bir boşluk kalır. */
+  .headings {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2.5rem !important;
+    min-height: 0 !important;
   }
   .heading {
     position: relative !important;
+    inset: auto !important;
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
   }
-  .headings {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
+  .heading > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
-  /* WABA sohbeti tam okunur: yığın kırpması açılır, statik dizilir */
-  .stage .surface__stack {
-    aspect-ratio: auto;
-    height: auto;
-  }
-  .wa-body {
-    overflow: visible;
-    container-type: normal;
-  }
-  .wa-stack {
-    transform: none;
+  /* WABA sohbeti: tüm baloncuklar statik ve TAM okunur (yığın kaydırma yok) */
+  .wa-stack,
+  .wa-stack > *,
+  .wa-link {
+    transform: none !important;
+    opacity: 1 !important;
+    animation: none !important;
   }
 }
 
@@ -544,45 +600,67 @@ html.is-intro-hold:not(.is-intro-go) .reveal {
   :root {
     --accent: var(--accent-red);
   }
-  .stage-scroll {
-    min-height: 0;
+
+  /* ---- Statik akış: @supports not(...) dalıyla AYNI kural kümesi ----
+     İkisi de aynı hedefe hizmet ediyor (pin/scrub yok → üst üste binmeyen,
+     okunur dikey akış) ve aynı özgüllük tuzağına düşüyor: ezilecek taban
+     stiller Astro bileşen <style>'larında [data-astro-cid-…] ile 0,2,0.
+     Bu yüzden burada da !important şart. İki dal birlikte güncellenmeli. */
+  .stage-scroll,
+  .scene2-scroll,
+  .scene3-scroll,
+  .scene4-scroll,
+  .scene5-scroll,
+  .scene6-scroll,
+  .scene7-scroll {
+    min-height: 0 !important;
   }
-  .stage {
-    position: static;
-    height: auto;
+  .stage,
+  .scene-pin {
+    position: static !important;
+    height: auto !important;
     padding-block: clamp(3rem, 10vh, 7rem);
   }
-  .screen--boot {
-    display: none;
-  }
-  .screen--wa {
-    position: relative;
-    opacity: 1;
-  }
   .surface__stack {
-    max-height: none;
+    aspect-ratio: auto !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  .surface__stack > .screen:not(.idle-screen) {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .surface__stack > .screen:not(.idle-screen) > * {
+    position: relative !important;
+    inset: auto !important;
+    flex: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    container-type: normal !important;
+  }
+  .screen--boot {
+    display: none !important;
+  }
+  .headings {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2.5rem !important;
+    min-height: 0 !important;
   }
   .heading {
     position: relative !important;
+    inset: auto !important;
     opacity: 1 !important;
     transform: none !important;
   }
-  .headings {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-  }
   /* WABA sohbeti: tüm mesajlar statik ve tam okunur, pulse yok */
-  .stage .surface__stack {
-    aspect-ratio: auto;
-    height: auto;
-  }
-  .wa-body {
-    overflow: visible;
-    container-type: normal;
-  }
   .wa-stack,
-  .wa-stack [data-b],
+  .wa-stack > *,
   .wa-link {
     animation: none !important;
     transform: none !important;

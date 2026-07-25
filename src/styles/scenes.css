@@ -122,7 +122,10 @@
     max-width: 400px;
   }
 }
-/* ---- Mobil: yüzey üstte, başlık altta (aynı iç mekanik) ---- */
+/* ---- Mobil: yüzey üstte, başlık altta (aynı iç mekanik) ----
+   Başlık bloğu pin penceresinde yüzeyle yer paylaşıyor → tipografi bir tık
+   sıkılır (yüzey tavanı surface.css'te düşürüldü). Amaç: sahne 100dvh'yi
+   TAŞMASIN, yoksa taşan kısım komşu sahnenin üstüne biner. */
 @media (max-width: 899px) {
   .scene-grid__surface {
     order: 1;
@@ -132,6 +135,15 @@
   }
   :where(.scene-grid__surface) .surface {
     max-width: min(340px, 82vw);
+  }
+  .scene-title {
+    font-size: clamp(1.65rem, 4.4vw, 3.1rem);
+    margin-top: 0.7rem;
+  }
+  .scene-sub {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 }
 
@@ -868,262 +880,157 @@
 
 /* =============================================================
    Fallback: scroll-timeline YOK → pin/scrub kapalı, statik + okunur
-   ============================================================= */
+   =============================================================
+   ORTAK iskelet (unpin, yüzeyin içeriğe göre büyümesi, .screen katmanlarının
+   absolute istiften akışa dönmesi, kırpan pencerelerin açılması) artık
+   scroll.css'teki tek "DEGRADE" bloğunda. Burada YALNIZ sahneye özel
+   artıklar var. !important gerekçesi orada anlatıldı: ezilecek taban stiller
+   Astro bileşen <style>'larında ([data-astro-cid-…] → 0,2,0). */
 @supports not (animation-timeline: view()) {
-  .scene2-scroll,
-  .scene3-scroll,
-  .scene4-scroll {
-    min-height: 0;
-  }
-  .scene2-scroll .scene-pin,
-  .scene3-scroll .scene-pin,
-  .scene4-scroll .scene-pin {
-    position: static;
-    height: auto;
-    padding-block: clamp(3rem, 10vh, 7rem);
-  }
   /* Sahne 2: liste statik (üst kısım görünür) */
-  .scene2-scroll .ls-list {
-    transform: none;
+  .ls-list {
+    transform: none !important;
+    animation: none !important;
   }
-  /* Sahne 3: sektörler kısa statik istif */
-  .scene3-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
+  /* Sahne 3: 4 sektör alt alta, her biri tam okunur (crossfade yok) */
+  .sector {
+    animation: none !important;
   }
-  .scene3-scroll .sector {
-    position: relative;
-    inset: auto;
-    height: auto;
-    opacity: 1;
+  /* Sahne 4: 4 adım alt alta NET dizili — üst üste değil. Panel'ler .wz-body
+     içinde absolute duruyordu; akışa alınır ve aralarına ayraç konur. */
+  .wz-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.1rem !important;
   }
-  /* Sahne 4: 4 adım statik dizili, tüm seçimler okunur */
-  .scene4-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
+  .wz-panel {
+    position: relative !important;
+    inset: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
-  .scene4-scroll .wiz {
-    position: relative;
-    height: auto;
+  .wz-panel + .wz-panel {
+    border-top: 1px solid var(--hairline);
+    padding-top: 1.1rem;
   }
-  .scene4-scroll .wz-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-    overflow: visible;
+  /* Adım göstergesi ve tüm "tık hissi" seçimleri tamamlanmış görünür */
+  .wz-dot__on,
+  .wz-card__ring,
+  .wz-card__check,
+  .wz-emp__check,
+  .wz-day__on,
+  .wz-slot__on,
+  .wz-summary,
+  .wz-done,
+  .wz-cta__glow {
+    opacity: 1 !important;
+    animation: none !important;
   }
-  .scene4-scroll .wz-panel {
-    position: relative;
-    inset: auto;
-    opacity: 1;
-    transform: none;
+  .wz-cta {
+    transform: none !important;
+    animation: none !important;
   }
-  .scene4-scroll .wz-dot__on,
-  .scene4-scroll .wz-card__ring,
-  .scene4-scroll .wz-card__check,
-  .scene4-scroll .wz-emp__check,
-  .scene4-scroll .wz-day__on,
-  .scene4-scroll .wz-slot__on,
-  .scene4-scroll .wz-summary,
-  .scene4-scroll .wz-done {
-    opacity: 1;
+  .wz-bar i {
+    transform: scaleX(1) !important;
+    animation: none !important;
   }
-  .scene4-scroll .wz-bar i {
-    transform: scaleX(1);
+  /* Sahne 5: iki ekran alt alta (ikisi de okunur) */
+  .s5-screen {
+    animation: none !important;
   }
-  /* Sahne 5: iki ekran statik istif (ikisi de okunur) */
-  .scene5-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
+  /* Sahne 6: count-up animasyonu yok → @property initial-value = HEDEF,
+     yani son değer sabit görünür (boş tablo yok) */
+  .metric__val {
+    animation: none !important;
   }
-  .scene5-scroll .s5-screen {
-    position: relative;
-    inset: auto;
-    height: auto;
-    opacity: 1;
-    transform: none;
+  /* Sahne 7: tatil arka planı + bildirim statik ve görünür.
+     .s7-bg bölümün tamamını kaplar (pin yok → içteki sticky de gereksiz). */
+  .s7-bg {
+    opacity: 1 !important;
+    animation: none !important;
   }
-  /* Sahne 6: ledger statik, count-up son değerinde (initial-value) sabit */
-  .scene6-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
+  .s7-bg__pin {
+    position: absolute !important;
+    inset: 0 !important;
+    height: auto !important;
   }
-  .scene6-scroll .ledger {
-    position: relative;
-    inset: auto;
-    height: auto;
-  }
-  /* Sahne 7: unpin; tatil bg + bildirim statik ve görünür */
-  .scene7-scroll {
-    min-height: 0;
-  }
-  .scene7-scroll .scene-pin {
-    position: static;
-    height: auto;
-    padding-block: clamp(3rem, 10vh, 7rem);
-  }
-  .scene7-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
-  }
-  .scene7-scroll .s7-screen {
-    position: relative;
-    inset: auto;
-    height: auto;
-  }
-  .scene7-scroll .s7-bg {
-    opacity: 1;
-  }
-  /* pin yok → görsel bölümün tamamını kaplar */
-  .scene7-scroll .s7-bg__pin {
-    position: absolute;
-    inset: 0;
-    height: auto;
-  }
-  .scene7-scroll .s7-notif {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
-    opacity: 1;
-    transform: none;
-    margin: 0 0 0.2rem;
+  .s7-notif {
+    margin: 0 0 0.2rem !important;
+    animation: none !important;
   }
   /* Sahne 8 idle döngüsü zaman-tabanlı → burada da çalışır (dokunma) */
 }
 
-/* ---- prefers-reduced-motion: scrub durur, içerik statik ve okunur ---- */
+/* ---- prefers-reduced-motion: scrub durur, içerik statik ve okunur ----
+   Ortak iskelet scroll.css'teki reduced-motion bloğunda; burası sahneye özel
+   artıklar. @supports not(...) dalıyla BİREBİR aynı kümedir, ikisi birlikte
+   güncellenmeli. */
 @media (prefers-reduced-motion: reduce) {
-  .scene2-scroll,
-  .scene3-scroll,
-  .scene4-scroll {
-    min-height: 0;
-  }
-  .scene2-scroll .scene-pin,
-  .scene3-scroll .scene-pin,
-  .scene4-scroll .scene-pin {
-    position: static;
-    height: auto;
-    padding-block: clamp(3rem, 10vh, 7rem);
-  }
-  .scene2-scroll .ls-list {
+  .ls-list {
     transform: none !important;
     animation: none !important;
   }
-  .scene3-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
-  }
-  .scene3-scroll .sector {
-    position: relative !important;
-    inset: auto;
-    height: auto;
-    opacity: 1 !important;
+  .sector {
     animation: none !important;
   }
   /* Sahne 4: 4 adım statik ve okunur; tüm seçimler görünür, boş scroll yok */
-  .scene4-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
+  .wz-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.1rem !important;
   }
-  .scene4-scroll .wiz {
+  .wz-panel {
     position: relative !important;
-    height: auto;
-  }
-  .scene4-scroll .wz-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-    overflow: visible;
-  }
-  .scene4-scroll .wz-panel {
-    position: relative !important;
-    inset: auto;
+    inset: auto !important;
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
   }
-  .scene4-scroll .wz-dot__on,
-  .scene4-scroll .wz-card__ring,
-  .scene4-scroll .wz-card__check,
-  .scene4-scroll .wz-emp__check,
-  .scene4-scroll .wz-day__on,
-  .scene4-scroll .wz-slot__on,
-  .scene4-scroll .wz-summary,
-  .scene4-scroll .wz-done {
+  .wz-panel + .wz-panel {
+    border-top: 1px solid var(--hairline);
+    padding-top: 1.1rem;
+  }
+  .wz-dot__on,
+  .wz-card__ring,
+  .wz-card__check,
+  .wz-emp__check,
+  .wz-day__on,
+  .wz-slot__on,
+  .wz-summary,
+  .wz-done,
+  .wz-cta__glow {
     opacity: 1 !important;
     animation: none !important;
   }
-  .scene4-scroll .wz-cta {
+  .wz-cta {
     transform: none !important;
     animation: none !important;
   }
-  .scene4-scroll .wz-bar i {
+  .wz-bar i {
     transform: scaleX(1) !important;
     animation: none !important;
   }
-  /* Sahne 5: iki ekran statik dizili, ikisi de okunur */
-  .scene5-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
-  }
-  .scene5-scroll .s5-screen {
-    position: relative !important;
-    inset: auto;
-    height: auto;
-    opacity: 1 !important;
-    transform: none !important;
+  .s5-screen {
     animation: none !important;
   }
-  /* Sahne 6: ledger statik; count-up animasyonu kapalı → @property
-     initial-value = HEDEF → son değer sabit gösterilir (boş scroll yok) */
-  .scene6-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
-  }
-  .scene6-scroll .ledger {
-    position: relative !important;
-    inset: auto;
-    height: auto;
-  }
-  .scene6-scroll .metric__val {
+  /* Sahne 6: count-up kapalı → @property initial-value = HEDEF → son değer
+     sabit gösterilir (boş tablo yok) */
+  .metric__val {
     animation: none !important;
   }
-  /* Sahne 7: unpin; tatil bg + bildirim son halinde statik, boş scroll yok */
-  .scene7-scroll {
-    min-height: 0;
-  }
-  .scene7-scroll .scene-pin {
-    position: static;
-    height: auto;
-    padding-block: clamp(3rem, 10vh, 7rem);
-  }
-  .scene7-scroll .surface__stack {
-    aspect-ratio: auto;
-    max-height: none;
-  }
-  .scene7-scroll .s7-screen {
-    position: relative !important;
-    inset: auto;
-    height: auto;
-  }
-  .scene7-scroll .s7-bg {
+  /* Sahne 7: tatil bg + bildirim son halinde statik, boş scroll yok */
+  .s7-bg {
     opacity: 1 !important;
     animation: none !important;
   }
-  .scene7-scroll .s7-bg__pin {
-    position: absolute;
-    inset: 0;
-    height: auto;
+  .s7-bg__pin {
+    position: absolute !important;
+    inset: 0 !important;
+    height: auto !important;
   }
-  .scene7-scroll .s7-notif {
-    position: relative !important;
-    top: auto;
-    left: auto;
-    right: auto;
-    opacity: 1 !important;
-    transform: none !important;
-    margin: 0 0 0.2rem;
+  .s7-notif {
+    margin: 0 0 0.2rem !important;
     animation: none !important;
   }
   /* Sahne 8: idle döngü kapanır → yalnız ilk ekran statik görünür */

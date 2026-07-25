@@ -174,11 +174,23 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
     :global(.stage__col-surface .surface) {
       max-width: min(340px, 82vw);
     }
+    /* Mobilde tek baslik var ve pin penceresi dar: absolute istif + CLS
+       guard'i (min-height) burada bos yer harciyor ve yuzeyle birlikte
+       pencereyi tasiriyordu. Akisa alinip icerigi kadar yer kaplar. */
     .headings {
-      min-height: clamp(13rem, 40vh, 17rem);
+      min-height: 0;
     }
     .heading {
+      position: relative;
       justify-content: flex-start;
+      gap: 0.85rem;
+    }
+    .hero-title--sm {
+      font-size: clamp(1.65rem, 4.4vw, 3rem);
+    }
+    .hero-sub {
+      font-size: 1rem;
+      line-height: 1.5;
     }
   }
 </style>
