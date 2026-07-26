@@ -87,18 +87,25 @@
 }
 
 /* ---- Mobil: yüzey pin penceresine SIĞMALI ----
-   Mobilde .scene-grid tek sütun: yüzey ÜSTTE, başlık ALTTA. İkisi birden
-   100dvh'lik pin penceresine giriyor. 78dvh'lik masaüstü tavanı burada
-   yüzeye tek başına neredeyse tüm ekranı veriyordu → başlıkla birlikte
-   pencere ~70-150px taşıyor, taşan kısım align-items: center yüzünden alttan
-   ve üstten sarkıp KOMŞU SAHNENİN üstüne biniyordu (iPhone 13 Pro'da
-   ölçülen taşma: Sahne 1 +148px, 2 +130, 3 +98, 4 +72).
-   Tavan düşürülür: genişlik aynı kalır (iç arayüz okunur boyutta), yüzey
-   yalnız kısalır — yani telefon "daha kısa bir pencere" olur. Ölçüm sonrası
-   dört sahnede de taşma 0 (390x664, 390x600, 375x667). */
+   Mobilde .scene-grid tek sütun: yüzey ÜSTTE, başlık ALTTA. İkisi birden pin
+   penceresine giriyor. Tavan artık dvh DEĞİL, svh tabanlı --pin-surface-max
+   (gerekçesi tokens.css'te: dvh araç çubuğu gizlenince büyüyor, yüzey de onunla
+   büyüyordu → içerik görünür alanın altına ve komşu sahneye taşıyordu).
+   Genişlik aynı kalır (iç arayüz okunur boyutta), yüzey yalnız kısalır — telefon
+   "daha kısa bir pencere" olur. aspect-ratio bu tavana takılınca oran serbest
+   bırakılır; okunurluk için belirleyici olan GENİŞLİK. */
 @media (max-width: 899px) {
   .surface__stack {
-    max-height: min(58dvh, 520px);
+    /* SABİT yükseklik — "aspect-ratio + max-height" ikilisi DEĞİL.
+       Neden: aspect-ratio'lu bir kutunun yüksekliği width:100%'ten türetilir,
+       yani kapsayıcının "intrinsic sizing" turunda BELİRSİZDİR; taban boy ile
+       son boy ayrışabiliyor ve bu ayrışma motora göre değişiyor. Yükseklik
+       açıkça verilince her iki tur da aynı sayıyı görür → pin bütçesi
+       deterministik olur. Oran genişlikten türemediği için taşma imkânsız.
+       Genişlik değişmez (iç arayüz okunur boyutta), yalnız yüzey kısalır. */
+    height: var(--pin-surface-max);
+    max-height: none;
+    aspect-ratio: auto;
   }
 }
 

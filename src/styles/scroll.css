@@ -479,6 +479,19 @@ html.is-intro-hold:not(.is-intro-go) .reveal {
     height: auto !important;
     padding-block: clamp(3rem, 10vh, 7rem);
   }
+  /* Mobil pin ŞERİDİ (svh yükseklik + "yüzey önce küçülsün" flex bütçesi)
+     burada YOK: statik akışta içerik ne kadarsa o kadar yer kaplamalı, yoksa
+     şerit içeriği kırpar ve tam düzeltmeye çalıştığımız şeyi geri getirir. */
+  .stage__grid,
+  .scene-grid {
+    height: auto !important;
+    margin-block: 0 !important;
+    grid-template-rows: none !important;
+  }
+  .stage__col-surface,
+  .scene-grid__surface {
+    align-self: auto !important;
+  }
 
   /* ---- 2) Yüzey içeriğine göre büyür ----
      Sabit en-boy oranı + max-height, pin penceresi için vardı; statik akışta
@@ -620,6 +633,17 @@ html.is-intro-hold:not(.is-intro-go) .reveal {
     position: static !important;
     height: auto !important;
     padding-block: clamp(3rem, 10vh, 7rem);
+  }
+  /* Mobil pin şeridi burada da YOK (gerekçe @supports not dalında). */
+  .stage__grid,
+  .scene-grid {
+    height: auto !important;
+    margin-block: 0 !important;
+    grid-template-rows: none !important;
+  }
+  .stage__col-surface,
+  .scene-grid__surface {
+    align-self: auto !important;
   }
   .surface__stack {
     aspect-ratio: auto !important;

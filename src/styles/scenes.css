@@ -124,26 +124,73 @@
 }
 /* ---- Mobil: yüzey üstte, başlık altta (aynı iç mekanik) ----
    Başlık bloğu pin penceresinde yüzeyle yer paylaşıyor → tipografi bir tık
-   sıkılır (yüzey tavanı surface.css'te düşürüldü). Amaç: sahne 100dvh'yi
-   TAŞMASIN, yoksa taşan kısım komşu sahnenin üstüne biner. */
+   sıkılır ve ikisi birden svh tabanlı bir ŞERİDE yaşar (aşağıya bak).
+
+   PIN PENCERESİ vs ŞERİT — üst üste binmenin kök sebebi ve çözümü:
+   Pencere (.scene-pin) 100dvh KALIR; scrub'ın contain ekseniyle hizası buna
+   bağlı (contain aralığı = bölüm yüksekliği - scrollport, sticky aralığı =
+   bölüm yüksekliği - pin; ikisi ancak pin == görünür alan iken denkleşir, bunu
+   da yalnız dvh verir). Ama İÇERİK dvh'ye göre ÖLÇÜLEMEZ: dvh araç çubuğu
+   gizlenince büyür, yüzey onunla büyür, px sabit başlık ise büyümez ve
+   align-items: center yığını görünür alanın altına taşırır.
+   Bu yüzden içerik, tepesi pin'in üst kenarına ÇAKILI (align-items: flex-start
+   → sticky top:0 olduğu için o kenar DAİMA görünür alanın tepesidir) ve
+   yüksekliği 100svh - 2*pad olan bir şeride kilitlenir. svh en küçük
+   viewport'tur: kaydırma boyunca DEĞİŞMEZ ve daima <= görünür alan. Dolayısıyla
+   şerit her araç-çubuğu durumunda hem tam görünür hem de pin kutusunun İÇİNDE →
+   komşu sahneye sarkma matematiksel olarak imkânsız.
+   Şerit içinde align-content: center → görsel denge (dikey ortalı) korunur. */
 @media (max-width: 899px) {
-  .scene-grid__surface {
-    order: 1;
+  .scene-pin {
+    align-items: flex-start;
+  }
+  .scene-grid {
+    /* Şerit: yüksekliği svh'den, tepesi pin'in üst kenarından. */
+    height: calc(100svh - 2 * var(--pin-pad));
+    margin-block: var(--pin-pad);
+    gap: var(--pin-gap);
+    /* Satır 1 = yüzey, satır 2 = başlık. GRID kalıyor (flex denendi ve geri
+       alındı: flex'te taban boy "intrinsic sizing" turundan geliyor, aspect'e
+       bağlı yüzey kutusunda bu tur iki motorda farklı sonuç veriyordu).
+       minmax(0, auto): satırın taban boyu 0, tavanı içerik → yer varken içerik
+       kadar, yer YOKKA küçülen. Başlık satırı `auto`: taban boyu = içerik, yani
+       ASLA küçülmez. Sonuç: bütçe aşılırsa açığı TAMAMEN yüzey satırı yer
+       (istenen davranış: "taşarsa yüzey önce küçülsün"). */
+    grid-template-rows: minmax(0, auto) auto;
+    align-content: center;
   }
   .scene-grid__text {
     order: 2;
+  }
+  /* Eyebrow BLOK seviyesine + fit-content (masaüstünde inline-flex KALIR).
+     Görsel sonuç birebir aynı (içeriğine sarılır), ama satır kutusu ÜRETMEZ.
+     Neden mobilde şart: inline-flex ilk çocuk olduğu için başlık bloğunun
+     tepesinde bir satır kutusu açılıyordu; yüksekliği bloğun strut'ından (body
+     line-height 1.55 x --step-fluid = 24.8px) geliyor ve WebKit ile Blink bunu
+     FARKLI çözüyordu — ölçümde ilk çocuk WebKit'te 19.8px, Blink'te 2.9px
+     offsetle başlıyordu. Blok seviyesinde ikisi de 0 → başlık yüksekliği iki
+     motorda birebir aynı, dar pin bütçesi motora göre kaymıyor. */
+  .scene-eyebrow {
+    display: flex;
+    width: fit-content;
+  }
+  /* stretch + .surface'in overflow: hidden'ı → yüzey satırı küçülürse yüzey
+     KIRPILIR, şeridin dışına taşmaz. */
+  .scene-grid__surface {
+    order: 1;
+    align-self: stretch;
   }
   :where(.scene-grid__surface) .surface {
     max-width: min(340px, 82vw);
   }
   .scene-title {
-    font-size: clamp(1.65rem, 4.4vw, 3.1rem);
-    margin-top: 0.7rem;
+    font-size: clamp(1.55rem, 4.2vw, 3.1rem);
+    margin-top: 0.6rem;
   }
   .scene-sub {
-    margin-top: 0.7rem;
-    font-size: 1rem;
-    line-height: 1.5;
+    margin-top: 0.55rem;
+    font-size: 0.97rem;
+    line-height: 1.45;
   }
 }
 

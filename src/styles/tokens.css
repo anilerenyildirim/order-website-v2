@@ -52,6 +52,47 @@
   /* Ritim */
   --step-fluid: clamp(1rem, 0.6rem + 1.5vw, 1.25rem);
   --radius-surface: clamp(20px, 2.2vw, 32px);
+
+  /* ---- MOBIL PIN BÜTÇESİ (yalnız <900px pinli sahnelerde kullanılır) ----
+     Mobilde yüzey ÜSTTE, başlık ALTTA; ikisi birden tek pin penceresine giriyor.
+     Sığma GARANTİSİ buradan gelir ve BİRİMİ svh'dir — nedeni:
+
+       svh = EN KÜÇÜK viewport (araç çubukları açıkken görünen yükseklik).
+             Kaydırma boyunca DEĞİŞMEZ ve daima <= görünür alan.
+       dvh = ANLIK viewport. Gerçek mobil tarayıcıda araç çubuğu gizlenince
+             BÜYÜR (iPhone 13 Pro: 664 -> 745; S24: 724 -> 780).
+       vh  = mobilde daima BÜYÜK viewport (lvh).
+
+     Eski ölçü `58dvh` idi: araç çubuğu gizlenince yüzey 387 -> 434px büyüyor,
+     pin penceresi de 664 -> 745 oluyor, ama başlık bloğu px sabit kalıyordu →
+     align-items: center içerik yığınını görünür alanın ALTINA taşırıyordu
+     (ölçüm: iPhone 13 Pro sınıfı +42px; 78dvh'li ilk sürümde +146px — Çali'nin
+     gerçek cihazda gördüğü +148px bu). Bu bir motor hatası DEĞİL, dvh'nin
+     tanımı → WebKit ve Blink'te birebir aynı. Sabit viewport'lu emülasyonda ise
+     vh == dvh == svh olduğu için aritmetik HER ZAMAN denkleşir; önceki turun
+     "0 taşma" ölçümü bu yüzden yanlış çıktı.
+
+     Çözüm: pin penceresi 100dvh KALIR (scrub'ın contain ekseniyle hizası buna
+     bağlı), içerik ise svh tabanlı sabit bir ŞERİDE yaşar. */
+  --pin-pad: 12px; /* şeridin pin üst/alt güvenlik boşluğu */
+  --pin-gap: clamp(0.875rem, 2.2svh, 1.25rem); /* yüzey <-> başlık */
+  /* Başlık bloğu için ayrılan tavan. Mobil tipografi kısıldıktan sonra ölçülen
+     en uzun başlık 165px (Sahne 1); üstündeki pay font fallback'i, daha uzun
+     sarma ve kullanıcı metin ölçeği içindir. Aşılırsa taşma olmaz — flex
+     bütçesinde önce YÜZEY küçülür (bkz. scenes.css mobil bloğu). */
+  --pin-text: 184px;
+  /* Yüzey tavanı = şerit - başlık payı. Artık dvh ile büyümez.
+     max(140px, ...): çok KISA viewport'ta (yatay telefon, svh ~330) bütçe
+     sıfıra/eksiye inebilir; eksi bir `height` geçersizdir ve bildirim düşerdi →
+     yüzey 0'a çökerdi. Taban 140px, o durumda yüzey satırı minmax(0, auto) ile
+     kısılır ve .surface'in overflow: hidden'ı kırpar — çökme yerine kırpma. */
+  --pin-surface-max: max(
+    140px,
+    min(
+      calc(100svh - 2 * var(--pin-pad) - var(--pin-gap) - var(--pin-text)),
+      420px
+    )
+  );
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1); /* yumuşak ease-out */
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }

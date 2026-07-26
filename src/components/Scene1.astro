@@ -163,13 +163,35 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
     }
   }
 
-  /* --- Mobil: tek sutun, yuzey ustte, baslik altta --- */
+  /* --- Mobil: tek sutun, yuzey ustte, baslik altta ---
+     Sahne 1 pin penceresi de diger sahnelerle AYNI svh-tabanli SERIDE yasar
+     (gerekce ve olculer: scenes.css mobil blogu + tokens.css --pin-*). Sahne 1
+     basligi en uzun olan, yani en siki durum burasi. */
   @media (max-width: 899px) {
-    .stage__col-surface {
-      order: 1;
+    .stage {
+      align-items: flex-start;
+    }
+    .stage__grid {
+      height: calc(100svh - 2 * var(--pin-pad));
+      margin-block: var(--pin-pad);
+      gap: var(--pin-gap);
+      /* minmax(0, auto) = kucule bilen yuzey satiri, `auto` = kucumeyen baslik
+         satiri → butce asilirsa acigi TAMAMEN yuzey yer (bkz. scenes.css). */
+      grid-template-rows: minmax(0, auto) auto;
+      align-content: center;
     }
     .stage__col-text {
       order: 2;
+    }
+    .stage__col-surface {
+      order: 1;
+      align-self: stretch;
+    }
+    /* Eyebrow BLOK + fit-content (masaustunde inline-flex KALIR): satir kutusu
+       uretmesin. Gerekce scenes.css mobil blogunda. Gorsel sonuc ayni. */
+    .eyebrow {
+      display: flex;
+      width: fit-content;
     }
     :global(.stage__col-surface .surface) {
       max-width: min(340px, 82vw);
@@ -183,14 +205,14 @@ import WhatsAppScreen from './screens/WhatsAppScreen.astro';
     .heading {
       position: relative;
       justify-content: flex-start;
-      gap: 0.85rem;
+      gap: 0.6rem;
     }
     .hero-title--sm {
-      font-size: clamp(1.65rem, 4.4vw, 3rem);
+      font-size: clamp(1.55rem, 4.2vw, 3rem);
     }
     .hero-sub {
-      font-size: 1rem;
-      line-height: 1.5;
+      font-size: 0.97rem;
+      line-height: 1.45;
     }
   }
 </style>
