@@ -75,7 +75,14 @@
      Çözüm: pin penceresi 100dvh KALIR (scrub'ın contain ekseniyle hizası buna
      bağlı), içerik ise svh tabanlı sabit bir ŞERİDE yaşar. */
   --pin-pad: 12px; /* şeridin pin üst/alt güvenlik boşluğu */
-  --pin-gap: clamp(0.875rem, 2.2svh, 1.25rem); /* yüzey <-> başlık */
+  /* Yüzey <-> başlık boşluğu. Sahne giriş reveal'ı yüzeyi translateY(20px),
+     başlığı translateY(16px) ile sürüyor ve iki aralık kaydırmalı (stagger)
+     olduğu için giriş sırasında ikisi kısa süre ters fazda kalıyor: ölçümde
+     yüzeyin alt kenarı başlığın üstüne +1.2px biniyordu. Boşluk reveal
+     ötelemesinden (20px) BÜYÜK tutulur → binme aritmetik olarak imkânsız.
+     Ölçüm: 18.6px boşlukta giriş anındaki en dar açıklık 2.5px'e iniyordu —
+     pozitif ama rahat değil. 24px'te ~8px net açıklık kalır. */
+  --pin-gap: clamp(1.5rem, 3.4svh, 1.75rem); /* yüzey <-> başlık */
   /* Başlık bloğu için ayrılan tavan. Mobil tipografi kısıldıktan sonra ölçülen
      en uzun başlık 165px (Sahne 1); üstündeki pay font fallback'i, daha uzun
      sarma ve kullanıcı metin ölçeği içindir. Aşılırsa taşma olmaz — flex
@@ -90,7 +97,7 @@
     140px,
     min(
       calc(100svh - 2 * var(--pin-pad) - var(--pin-gap) - var(--pin-text)),
-      420px
+      440px
     )
   );
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1); /* yumuşak ease-out */

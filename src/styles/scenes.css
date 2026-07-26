@@ -192,6 +192,67 @@
     font-size: 0.97rem;
     line-height: 1.45;
   }
+
+  /* ---- Yüzey yüksekliği SAHNEYE göre ----
+     390px genişlikte ölçülen doğal içerik yükseklikleri:
+       Sahne 3 sektör 413px · Sahne 5 386/445px · Sahne 6 defter 464px
+       Sahne 7 ekran 375px · Sahne 1 sohbet 715px · Sahne 2 liste 946px
+     Bütçe tavanı (13 Pro sınıfı) ~437px. İçeriği tavandan KISA olan sahnelerde
+     yüzey kısaltılır, yoksa altında boş siyah alan kalıyor (Sahne 7'de 62px).
+     İçeriği tavandan UZUN olanlar (Sahne 1 sohbeti, Sahne 2 listesi) tavanı tam
+     kullanır: onlar bilinçli kırpılan/kayan pencereler. */
+  .scene7-scroll {
+    --pin-surface-h: min(var(--pin-surface-max), 386px);
+  }
+  .scene3-scroll {
+    --pin-surface-h: min(var(--pin-surface-max), 424px);
+  }
+
+  /* ---- Sahne 2: kayan liste kırpma kenarı ----
+     Liste (946px) pencereden uzun ve scroll'la kayıyor; kırpma kenarı çıplakken
+     son satır tam ortadan kesiliyor ve "bozuk" görünüyordu. Alt kenara yumuşak
+     maske → kesik KASITLI okunur ("aşağıda devamı var"). */
+  .ls-viewport {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 2.2rem),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 2.2rem),
+      transparent 100%
+    );
+  }
+
+  /* ---- Sahne 4: wizard panelleri yüzeyi DOLDURSUN ----
+     .wz-grid `align-content: start` ile kartları tepeye topluyor, altta ~200px
+     ölü alan kalıyordu (Adım 1'de en belirgin). Satırlar eşit bölünür → dört
+     kart gövdeyi doldurur. Diğer adımların gövdeleri zaten flex: 1 ile uzuyor. */
+  /* !important sart: ezilecek taban stil Astro bilesen <style>'inda ve
+     [data-astro-cid-…] ile 0,2,0; buradaki duz sinif 0,1,0 kalir ve KAYBEDER
+     (bilesen stilleri global sayfalardan SONRA yukleniyor — olcumle dogrulandi:
+     align-content 'start' kaliyordu). Ayni gerekce asagidaki Sahne 6 kurallari
+     ve dosyanin statik dal bloklari icin de gecerli. */
+  .wz-grid {
+    align-content: stretch !important;
+    grid-auto-rows: 1fr;
+  }
+
+  /* ---- Sahne 6: defter yüzeye SIĞSIN ----
+     İçerik 464px, bütçe ~437px → son çalışan satırı ortadan kesiliyordu.
+     Mobilde dikey ritim ~45px kısılır; okunurluk korunur (yalnız boşluklar). */
+  .scene6-scroll .lg-body {
+    gap: 0.7rem !important;
+  }
+  .scene6-scroll .metric {
+    padding-block: 0.5rem !important;
+  }
+  .scene6-scroll .lg-row {
+    padding-block: 0.42rem !important;
+  }
 }
 
 /* ---- Sahne yükseklikleri + view-timeline yayını ---- */

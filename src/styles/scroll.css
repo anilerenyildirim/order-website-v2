@@ -441,6 +441,52 @@ html.is-intro-hold:not(.is-intro-go) .reveal {
     animation-range: contain 41% contain 51%;
     will-change: transform;
   }
+
+  /* ---- Sahne 1 MOBIL: yüzey ASLA boş görünmesin ----
+     İki ayrı boşluk vardı:
+       (a) boot ekranı — içeriği yalnız ORDER kelime-markası (ölçüm: 111px).
+           Masaüstünün 706px'lik yüzeyinde şık bir açılış karesi, mobilin
+           ~437px'lik yüzeyinde koca boş siyah kutu.
+       (b) baloncuklar %14'te başlıyor, crossfade de %14'te bitiyor → %14-20
+           arasında WhatsApp GÖRÜNÜR ama sohbet BOŞ: yalnız "Mesaj yazın".
+     Çözüm: crossfade aralığı kısılır (keyframe'ler AYNI, yalnız pencere daralır)
+     → boot pin'in ilk ~%7'sinde devreder; ilk iki baloncuk crossfade SIRASINDA
+     düşer → WhatsApp göründüğü an sohbet zaten dolu.
+     Ortam ışığı / accent-morph koreografisine DOKUNULMADI (aralıkları ayrı). */
+  @media (max-width: 899px) {
+    .screen--boot,
+    .screen--wa {
+      animation-range: contain 0% contain 50%;
+    }
+    /* İlk ÜÇ baloncuk hızlı düşer: tarih ayracı (b0) tek başına ekranı "dolu"
+       yapmıyor — b1 "Randevu" ve b2 link kartı da erken girsin ki crossfade
+       biterken sohbetin üst yarısı yazılı olsun. Kalanlar özgün ritimde. */
+    .wa-stack [data-b='0'] {
+      animation-range: contain 0% contain 2%;
+    }
+    .wa-stack [data-b='1'] {
+      animation-range: contain 1% contain 4%;
+    }
+    .wa-stack [data-b='2'] {
+      animation-range: contain 4% contain 12%;
+    }
+    .wa-stack [data-b='3'] {
+      animation-range: contain 20% contain 32%;
+    }
+    .wa-stack [data-b='4'] {
+      animation-range: contain 38% contain 48%;
+    }
+    .wa-stack [data-b='5'] {
+      animation-range: contain 54% contain 68%;
+    }
+    /* yığın kaydırma ve link vurgusu yeni ritme hizalanır (link b2'nin içinde) */
+    .wa-stack {
+      animation-range: contain 8% contain 72%;
+    }
+    .wa-link {
+      animation-range: contain 13% contain 23%;
+    }
+  }
 }
 
 /* =============================================================

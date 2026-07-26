@@ -103,7 +103,13 @@
        açıkça verilince her iki tur da aynı sayıyı görür → pin bütçesi
        deterministik olur. Oran genişlikten türemediği için taşma imkânsız.
        Genişlik değişmez (iç arayüz okunur boyutta), yalnız yüzey kısalır. */
-    height: var(--pin-surface-max);
+    /* --pin-surface-h: sahne kendi içeriğine göre DAHA KISA bir yüzey
+       isteyebilir (bkz. scenes.css mobil bloğu). Verilmezse bütçe tavanı.
+       Neden gerekli: yüzey her sahnede sabit-uzun olunca içeriği seyrek olan
+       ekranların (Sahne 7 = 375px içerik) altında dev boş siyah alan kalıyordu.
+       Ters yön (içerik yüzeyden uzun) BİLİNÇLİ: Sahne 1 sohbeti ve Sahne 2
+       listesi kırpılan/kayan pencereler — onlar tavanı tam kullanır. */
+    height: var(--pin-surface-h, var(--pin-surface-max));
     max-height: none;
     aspect-ratio: auto;
   }

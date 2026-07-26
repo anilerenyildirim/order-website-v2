@@ -174,7 +174,9 @@ const appts = [
   .s7-bg__pin {
     position: sticky;
     top: 0;
-    height: 100dvh;
+    /* svh, dvh DEGIL: dvh arac cubugu gizlenince buyuyor ve tatil zemini
+       bolum sinirindan sarkip komsu sahneye tasiyordu. svh sabittir. */
+    height: 100svh;
   }
   /* Video + poster ayni kutuyu doldurur.
      RENK AYARI DOSYAYA GOMULU (ffmpeg: saturation .78, luma x.62, contrast 1.02)
