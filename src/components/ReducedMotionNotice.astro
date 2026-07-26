@@ -1,0 +1,108 @@
+---
+// ReducedMotionNotice — "Hareketi Azalt" acik kullanicilara nazik bilgi seridi.
+//
+// Reduce-motion acikken site sade/statik surumu gosterir (bkz. scroll.css
+// "STATIK SAHNE SUNUMU"). Kullanici bunun bir eksiklik degil kendi ayarinin
+// sonucu oldugunu bilsin ve isterse degistirsin diye ince bir serit.
+//
+// TON: bilgi + secim, emir/suclama YOK. "kapatabilirsiniz" (yeterlilik kipi),
+// "kapatin" (emir) DEGIL.
+//
+// GORUNURLUK iki kapiyla korunur:
+//   1) CSS — serit varsayilan olarak display: none; YALNIZCA
+//      @media (prefers-reduced-motion: reduce) icinde gorunur olur.
+//      Animasyonlu kullaniciya CSS seviyesinde asla cikmaz (JS caksa bile).
+//   2) JS  — matchMedia kontrolu; reduce degilse dinleyici bile baglanmaz.
+// Kapatilinca <html>'e .is-rm-dismissed basilir + localStorage isaretlenir.
+// Sonraki ziyaretlerde karar ILK BOYAMADAN ONCE veriliyor (Base.astro'daki
+// satir-ici script) → serit bir kare bile gorunmez, FOUC yok.
+---
+
+<div class="rmn" role="note" aria-label="Erişilebilirlik bildirimi">
+  <p class="rmn__tx">
+    Cihazınızda 'Hareketi Azalt' açık — bu yüzden sade sürümdesiniz. Tam
+    sinematik deneyim için ayarı kapatabilirsiniz.
+  </p>
+  <button class="rmn__x" type="button" aria-label="Bildirimi kapat">
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+
+<script>
+  const KEY = 'order-rm-notice-dismissed';
+  const el = document.querySelector<HTMLElement>('.rmn');
+  // Ikinci kapi: reduce-motion degilse hicbir sey baglanmaz.
+  if (el && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.querySelector('.rmn__x')?.addEventListener('click', () => {
+      document.documentElement.classList.add('is-rm-dismissed');
+      try {
+        localStorage.setItem(KEY, '1');
+      } catch (e) {
+        /* private mode: serit bu oturumda kalkar, kalicilik yok — sorun degil */
+      }
+    });
+  }
+</script>
+
+<style>
+  /* Varsayilan: YOK. Yalniz reduce-motion dalinda acilir (asagida). */
+  .rmn {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.is-rm-dismissed)) .rmn {
+      display: flex;
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      /* grain z-index: 2, ScrollCue/SceneNav: 3 → serit onlarin ustunde;
+         acilis perdesi (50) ise seridin ustunde kalir. */
+      z-index: 4;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem clamp(0.75rem, 3vw, 1.25rem);
+      /* Ince, abartisiz: koyu zemin + tek accent detay (ust hairline). */
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px) saturate(1.05);
+      -webkit-backdrop-filter: blur(10px) saturate(1.05);
+      border-block-end: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+
+    .rmn__tx {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      color: var(--text);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    .rmn__x {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 1.85rem;
+      height: 1.85rem;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--edge);
+      background: transparent;
+      color: var(--text);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      /* reduce-motion dali: gecis yok, ani durum degisimi */
+    }
+    .rmn__x:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--edge));
+      color: var(--text-strong);
+    }
+    .rmn__x:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+</style>

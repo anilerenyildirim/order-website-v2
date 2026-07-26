@@ -14,6 +14,7 @@ import '../styles/scenes.css';
 import 'lenis/dist/lenis.css';
 
 import Intro from '../components/Intro.astro';
+import ReducedMotionNotice from '../components/ReducedMotionNotice.astro';
 import ScrollCue from '../components/ScrollCue.astro';
 import SceneNav from '../components/SceneNav.astro';
 
@@ -80,6 +81,21 @@ const canonical = new URL('/', Astro.site ?? 'https://cabukrandevu.com').href;
         }, 6000);
       })();
     </script>
+    <!-- Reduce-motion bilgi seridi DAHA ONCE kapatildi mi? Karar ILK BOYAMADAN
+         ONCE verilmeli, yoksa serit bir kare gorunup kayboluyor (FOUC).
+         Ustteki perde script'inden AYRI: o, derin link / ayni oturum
+         durumlarinda erken return ediyor; bu karar ondan bagimsiz. -->
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('order-rm-notice-dismissed')) {
+            document.documentElement.classList.add('is-rm-dismissed');
+          }
+        } catch (e) {
+          /* private mode: serit gosterilir, sorun degil */
+        }
+      })();
+    </script>
   </head>
   <body>
     <!-- Ortam ışığı: sabit renkli katmanlar, aralarında opacity crossfade -->
@@ -95,6 +111,8 @@ const canonical = new URL('/', Astro.site ?? 'https://cabukrandevu.com').href;
     <div class="grain" aria-hidden="true"></div>
     <!-- Açılış perdesi (yalnız ilk ziyaret; hero'ya wipe ile devreder) -->
     <Intro />
+    <!-- "Hareketi Azalt" açık kullanıcılara nazik bilgi şeridi (yalnız o dalda) -->
+    <ReducedMotionNotice />
     <!-- Aşağı-kaydır belirteci (idle'da belirir, sayfa sonunda gizli) -->
     <ScrollCue />
     <!-- Sahne göstergesi (sağ dikey, 8 dot; masaüstü) -->
